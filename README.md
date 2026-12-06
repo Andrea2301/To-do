@@ -70,8 +70,9 @@ screenshots.
   fallback to [Groq Cloud](https://console.groq.com), in one place: a conversational
   assistant and a document mode that turns notes or text files into actionable tasks.
 - **Offline document conversion** — convert PDF, Word, Excel, CSV, JSON, Markdown and
-  plain text entirely on your machine. Batch queue, drag and drop, live preview and a
-  configurable destination folder. No uploads, no accounts, no third-party services.
+  plain text entirely on your machine across 22 routes, including CSV/JSON → XLSX and
+  TXT/Markdown → DOCX. Batch queue, drag and drop, live preview and a configurable
+  destination folder. No uploads, no accounts, no third-party services.
 - **Local profiles with optional password** — a sign-in screen keeps separate workspaces
   on the same machine. Each profile owns its database, settings, chat history and vault;
   the password is stored only as a PBKDF2-SHA256 verifier. The first profile adopts any
@@ -241,8 +242,11 @@ One module with two modes, switched from a segmented control at the top:
   the local server is unavailable. Responses are stored per conversation in SQLite.
 - **Documents** — two tools in one place:
   - **Convert** — turn PDF, Word, Excel, CSV, JSON, Markdown and plain text into other
-    formats without leaving your machine. Queue several files, drag and drop them,
-    preview the result and choose the destination folder. Nothing is uploaded.
+    formats without leaving your machine. The catalog covers 22 routes, including tabular
+    data to Excel (XLSX) and Markdown or plain text to Word (DOCX); the XLSX and DOCX
+    writers use OpenXML, the same library that reads Word and Excel. Queue several files,
+    drag and drop them, preview the result and choose the destination folder. Nothing is
+    uploaded.
   - **Extract tasks** — load a text-like document, preview it, and ask the active AI
     provider to extract tasks or summarize its content.
 

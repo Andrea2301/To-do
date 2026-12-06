@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -37,27 +36,6 @@ namespace DoItNow.Services.Conversion
                 if (!DocumentFormats.IsSupported(kind))
                     throw new NotSupportedException(DocumentFormats.UnsupportedReason(inputPath));
 
-                string content;
-                string preview;
-
-                try
-                {
-                    (content, preview) = BuildContent(inputPath, kind, target.Key);
-                }
-                catch (NotSupportedException)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    throw new InvalidOperationException(Loc.F("No se pudo leer el archivo: {0}", ex.Message), ex);
-                }
-
-                if (string.IsNullOrWhiteSpace(content))
-                    throw new InvalidOperationException(kind == DocumentKind.Pdf
-                        ? Loc.T("El PDF no tiene texto seleccionable. Si es un escaneo, necesita OCR y todavía no está soportado.")
-                        : Loc.T("El archivo no contiene texto que se pueda convertir."));
-
                 var folder = string.IsNullOrWhiteSpace(outputFolder)
                     ? Path.GetDirectoryName(inputPath) ?? Environment.CurrentDirectory
                     : outputFolder;
@@ -67,10 +45,68 @@ namespace DoItNow.Services.Conversion
                 var outputPath = GetUniquePath(
                     Path.Combine(folder, Path.GetFileNameWithoutExtension(inputPath) + "." + target.Extension));
 
-                File.WriteAllText(outputPath, content, new UTF8Encoding(false));
-
-                return new ConversionResult(outputPath, TrimPreview(preview), content.Length);
+                try
+                {
+                    return ConvertCore(inputPath, kind, target, outputPath);
+                }
+                catch (NotSupportedException)
+                {
+                    throw;
+                }
+                catch (InvalidOperationException)
+                {
+                    throw;
+                }
+                catch (Exception ex)
+                {
+                    throw new InvalidOperationException(Loc.F("No se pudo leer el archivo: {0}", ex.Message), ex);
+                }
             }, cancellationToken);
+        }
+
+        private static ConversionResult ConvertCore(
+            string inputPath,
+            DocumentKind kind,
+            ConversionTarget target,
+            string outputPath)
+        {
+            switch (target.Extension)
+            {
+                // Salidas binarias: se generan con OpenXml, no como texto.
+                case "xlsx":
+                {
+                    var table = BuildTable(inputPath, kind);
+                    if (table.IsEmpty) throw EmptyContent(kind);
+
+                    XlsxWriter.Write(outputPath, table);
+
+                    return new ConversionResult(
+                        outputPath,
+                        TrimPreview(Tabular.ToMarkdownTable(table)),
+                        CountCharacters(table));
+                }
+
+                case "docx":
+                {
+                    var (source, isMarkdown) = BuildDocxSource(inputPath, kind);
+                    if (string.IsNullOrWhiteSpace(source)) throw EmptyContent(kind);
+
+                    DocxWriter.Write(outputPath, source, isMarkdown);
+
+                    var preview = isMarkdown ? Markdown.ToPlainText(source, MarkdownPipeline) : source;
+                    return new ConversionResult(outputPath, TrimPreview(preview), source.Length);
+                }
+
+                default:
+                {
+                    var (content, preview) = BuildContent(inputPath, kind, target.Key);
+                    if (string.IsNullOrWhiteSpace(content)) throw EmptyContent(kind);
+
+                    File.WriteAllText(outputPath, content, new UTF8Encoding(false));
+
+                    return new ConversionResult(outputPath, TrimPreview(preview), content.Length);
+                }
+            }
         }
 
         private static (string Content, string Preview) BuildContent(string path, DocumentKind kind, string targetKey)
@@ -85,14 +121,22 @@ namespace DoItNow.Services.Conversion
 
                 (DocumentKind.Excel, "csv") => Simple(Tabular.ToCsv(ExcelSheetReader.Read(path))),
                 (DocumentKind.Excel, "json") => Simple(Tabular.ToJson(ExcelSheetReader.Read(path))),
+                (DocumentKind.Excel, "md") => Simple(Tabular.ToMarkdownTable(ExcelSheetReader.Read(path))),
+                (DocumentKind.Excel, "html") => TableHtml(ExcelSheetReader.Read(path)),
 
                 (DocumentKind.Csv, "json") => Simple(Tabular.ToJson(
                     Tabular.ParseDelimited(TextFileReader.Read(path)))),
                 (DocumentKind.Csv, "md") => Simple(Tabular.ToMarkdownTable(
                     Tabular.ParseDelimited(TextFileReader.Read(path)))),
+                (DocumentKind.Csv, "html") => TableHtml(
+                    Tabular.ParseDelimited(TextFileReader.Read(path))),
 
                 (DocumentKind.Json, "csv") => Simple(Tabular.ToCsv(
                     Tabular.FromJson(TextFileReader.Read(path)))),
+                (DocumentKind.Json, "md") => Simple(Tabular.ToMarkdownTable(
+                    Tabular.FromJson(TextFileReader.Read(path)))),
+                (DocumentKind.Json, "html") => TableHtml(
+                    Tabular.FromJson(TextFileReader.Read(path))),
 
                 (DocumentKind.Markdown, "txt") => Simple(Markdown.ToPlainText(TextFileReader.Read(path), MarkdownPipeline)),
                 (DocumentKind.Markdown, "html") => HtmlResult(TextFileReader.Read(path), asMarkdown: true),
@@ -106,7 +150,68 @@ namespace DoItNow.Services.Conversion
             };
         }
 
+        private static TableData BuildTable(string path, DocumentKind kind) => kind switch
+        {
+            DocumentKind.Excel => ExcelSheetReader.Read(path),
+            DocumentKind.Csv => Tabular.ParseDelimited(TextFileReader.Read(path)),
+            DocumentKind.Json => Tabular.FromJson(TextFileReader.Read(path)),
+            _ => throw new NotSupportedException(
+                Loc.F("La conversión {0} → {1} no está disponible.",
+                    DocumentFormats.Label(kind), "XLSX"))
+        };
+
+        private static (string Source, bool IsMarkdown) BuildDocxSource(string path, DocumentKind kind) => kind switch
+        {
+            DocumentKind.Markdown => (TextFileReader.Read(path), true),
+            DocumentKind.Text => (TextFileReader.Read(path), false),
+            _ => throw new NotSupportedException(
+                Loc.F("La conversión {0} → {1} no está disponible.",
+                    DocumentFormats.Label(kind), "DOCX"))
+        };
+
+        private static InvalidOperationException EmptyContent(DocumentKind kind)
+            => new(kind == DocumentKind.Pdf
+                ? Loc.T("El PDF no tiene texto seleccionable. Si es un escaneo, necesita OCR y todavía no está soportado.")
+                : Loc.T("El archivo no contiene texto que se pueda convertir."));
+
+        private static int CountCharacters(TableData table)
+            => table.Headers.Sum(header => header.Length) +
+               table.Rows.Sum(row => row.Sum(cell => cell.Length));
+
         private static (string, string) Simple(string content) => (content, content);
+
+        private static (string Content, string Preview) TableHtml(TableData table)
+        {
+            if (table.IsEmpty)
+                return (string.Empty, string.Empty);
+
+            var body = new StringBuilder();
+            body.AppendLine("<table>");
+
+            if (table.Headers.Count > 0)
+            {
+                body.Append("<thead><tr>");
+                foreach (var header in table.Headers)
+                    body.Append("<th>").Append(WebUtility.HtmlEncode(header)).Append("</th>");
+                body.AppendLine("</tr></thead>");
+            }
+
+            body.AppendLine("<tbody>");
+            foreach (var row in table.Rows)
+            {
+                body.Append("<tr>");
+                for (var i = 0; i < table.Headers.Count; i++)
+                {
+                    var value = i < row.Length ? row[i] : string.Empty;
+                    body.Append("<td>").Append(WebUtility.HtmlEncode(value)).Append("</td>");
+                }
+                body.AppendLine("</tr>");
+            }
+            body.AppendLine("</tbody>");
+            body.AppendLine("</table>");
+
+            return WrapHtml(body.ToString(), Tabular.ToMarkdownTable(table));
+        }
 
         private static (string Content, string Preview) HtmlResult(string source, bool asMarkdown)
         {
@@ -114,7 +219,13 @@ namespace DoItNow.Services.Conversion
                 ? Markdown.ToHtml(source, MarkdownPipeline)
                 : TextToHtml(source);
 
-            var title = "Documento convertido con DoItNow";
+            var preview = asMarkdown ? Markdown.ToPlainText(source, MarkdownPipeline) : source;
+            return WrapHtml(body, preview);
+        }
+
+        private static (string Content, string Preview) WrapHtml(string body, string preview)
+        {
+            const string title = "Documento convertido con DoItNow";
 
             var html = $$"""
                 <!DOCTYPE html>
@@ -153,7 +264,7 @@ namespace DoItNow.Services.Conversion
                 </html>
                 """;
 
-            return (html, asMarkdown ? Markdown.ToPlainText(source, MarkdownPipeline) : source);
+            return (html, preview);
         }
 
         private static string TextToMarkdown(string text)

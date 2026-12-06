@@ -40,7 +40,9 @@ namespace DoItNow.Tests
                     [DocumentKind.Text] = WriteText(Path.Combine(source, "muestra.txt"),
                         "Hola mundo.\n\nSegundo párrafo con <etiquetas> & símbolos."),
                     [DocumentKind.Markdown] = WriteText(Path.Combine(source, "muestra.md"),
-                        "# Título\n\nTexto **negrita** y `código`.\n\n- uno\n- dos\n"),
+                        "# Título\n\nTexto **negrita** y `código`.\n\n> Una cita breve.\n\n- uno\n- dos\n\n" +
+                        "| nombre | edad |\n| --- | --- |\n| Ana | 30 |\n| Luis | 25 |\n\n" +
+                        "```csharp\nvar x = 1;\n```\n"),
                     [DocumentKind.Csv] = WriteText(Path.Combine(source, "muestra.csv"),
                         "nombre,edad,ciudad\nAna,30,Madrid\nLuis,25,\"Bogotá, DC\"\n"),
                     [DocumentKind.Json] = WriteText(Path.Combine(source, "muestra.json"),
@@ -60,20 +62,27 @@ namespace DoItNow.Tests
                     foreach (var target in targets)
                     {
                         var result = await DocumentConverter.ConvertAsync(path, target, output);
-                        var content = await File.ReadAllTextAsync(result.OutputPath);
 
                         Assert.True(File.Exists(result.OutputPath), $"{kind}->{target.Key}: no output");
                         Assert.True(new FileInfo(result.OutputPath).Length > 0, $"{kind}->{target.Key}: empty file");
-                        Assert.False(string.IsNullOrWhiteSpace(content), $"{kind}->{target.Key}: empty content");
                         Assert.True(result.Characters > 0, $"{kind}->{target.Key}: zero chars");
+                        Assert.False(string.IsNullOrWhiteSpace(result.Preview), $"{kind}->{target.Key}: empty preview");
+
+                        AssertBinaryOutputIsValid(result.OutputPath, target.Extension);
+
+                        if (target.Extension is not ("xlsx" or "docx"))
+                        {
+                            var content = await File.ReadAllTextAsync(result.OutputPath);
+                            Assert.False(string.IsNullOrWhiteSpace(content), $"{kind}->{target.Key}: empty content");
+                        }
 
                         results.Add($"{kind}->{target.Key}: {new FileInfo(result.OutputPath).Length} bytes");
                         _output.WriteLine($"{kind,-9} -> {target.Key,-5} {new FileInfo(result.OutputPath).Length,6} bytes  preview: {result.Preview.Split('\n').FirstOrDefault()?.Trim()}");
                     }
                 }
 
-                // PDF 2 + Word 2 + Excel 2 + CSV 2 + JSON 1 + Markdown 2 + Text 2 = 13
-                Assert.Equal(13, results.Count);
+                // PDF 2 + Word 2 + Excel 4 + CSV 4 + JSON 4 + Markdown 3 + Text 3 = 22
+                Assert.Equal(22, results.Count);
             }
             finally
             {
@@ -103,8 +112,57 @@ namespace DoItNow.Tests
                 DocumentKind.Csv, DocumentKind.Json, DocumentKind.Markdown, DocumentKind.Text
             };
 
-            Assert.Equal(13, kinds.Sum(k => DocumentFormats.Targets(k).Count));
+            Assert.Equal(22, kinds.Sum(k => DocumentFormats.Targets(k).Count));
             Assert.All(kinds, k => Assert.True(DocumentFormats.IsSupported(k)));
+        }
+
+        [Theory]
+        [InlineData(DocumentKind.Excel, "md")]
+        [InlineData(DocumentKind.Excel, "html")]
+        [InlineData(DocumentKind.Csv, "html")]
+        [InlineData(DocumentKind.Csv, "xlsx")]
+        [InlineData(DocumentKind.Json, "md")]
+        [InlineData(DocumentKind.Json, "html")]
+        [InlineData(DocumentKind.Json, "xlsx")]
+        [InlineData(DocumentKind.Markdown, "docx")]
+        [InlineData(DocumentKind.Text, "docx")]
+        public void NewRoutesAreAvailable(DocumentKind kind, string targetKey)
+        {
+            Assert.Contains(DocumentFormats.Targets(kind), target => target.Key == targetKey);
+        }
+
+        private static void AssertBinaryOutputIsValid(string path, string extension)
+        {
+            switch (extension)
+            {
+                case "xlsx":
+                    using (var document = SpreadsheetDocument.Open(path, false))
+                    {
+                        Assert.NotNull(document.WorkbookPart);
+                        Assert.NotEmpty(document.WorkbookPart!.WorksheetParts);
+                        AssertNoOpenXmlErrors(document);
+                    }
+                    break;
+
+                case "docx":
+                    using (var document = WordprocessingDocument.Open(path, false))
+                    {
+                        Assert.NotNull(document.MainDocumentPart?.Document?.Body);
+                        Assert.NotEmpty(document.MainDocumentPart!.Document.Body!.Elements());
+                        AssertNoOpenXmlErrors(document);
+                    }
+                    break;
+            }
+        }
+
+        private static void AssertNoOpenXmlErrors(DocumentFormat.OpenXml.Packaging.OpenXmlPackage package)
+        {
+            var errors = new DocumentFormat.OpenXml.Validation.OpenXmlValidator()
+                .Validate(package)
+                .ToList();
+
+            Assert.True(errors.Count == 0,
+                string.Join(Environment.NewLine, errors.Select(error => error.Description)));
         }
 
         private static string WriteText(string path, string content)

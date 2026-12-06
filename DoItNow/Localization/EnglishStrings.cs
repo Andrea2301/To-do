@@ -827,6 +827,10 @@ namespace DoItNow.Localization
                     "The PDF has no selectable text. If it is a scan, it needs OCR and is not supported yet.",
                 ["El archivo no contiene texto que se pueda convertir."] =
                     "The file contains no text that can be converted.",
+                ["El archivo no contiene filas que se puedan convertir."] =
+                    "The file contains no rows that can be converted.",
+                ["Excel (.xlsx)"] = "Excel (.xlsx)",
+                ["Word (.docx)"] = "Word (.docx)",
                 ["La conversión {0} → {1} no está disponible."] =
                     "The conversion {0} → {1} is not available.",
                 ["Los .doc antiguos no se pueden leer. Ábrelo en Word y guárdalo como .docx."] =

@@ -60,6 +60,8 @@ namespace DoItNow.Services.Conversion
         private static readonly ConversionTarget Csv = new("csv", "CSV (.csv)", "csv");
         private static readonly ConversionTarget Json = new("json", "JSON (.json)", "json");
         private static readonly ConversionTarget Html = new("html", "HTML (.html)", "html");
+        private static readonly ConversionTarget Xlsx = new("xlsx", "Excel (.xlsx)", "xlsx");
+        private static readonly ConversionTarget Docx = new("docx", "Word (.docx)", "docx");
 
         public static string FileFilter =>
             Loc.T("Documentos (*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt)|*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt|" +
@@ -109,11 +111,11 @@ namespace DoItNow.Services.Conversion
         {
             DocumentKind.Pdf => new[] { Txt, Markdown },
             DocumentKind.Word => new[] { Txt, Markdown },
-            DocumentKind.Excel => new[] { Csv, Json },
-            DocumentKind.Csv => new[] { Json, Markdown },
-            DocumentKind.Json => new[] { Csv },
-            DocumentKind.Markdown => new[] { Html, Txt },
-            DocumentKind.Text => new[] { Markdown, Html },
+            DocumentKind.Excel => new[] { Csv, Json, Markdown, Html },
+            DocumentKind.Csv => new[] { Json, Markdown, Html, Xlsx },
+            DocumentKind.Json => new[] { Csv, Markdown, Html, Xlsx },
+            DocumentKind.Markdown => new[] { Html, Txt, Docx },
+            DocumentKind.Text => new[] { Markdown, Html, Docx },
             _ => Array.Empty<ConversionTarget>()
         };
 
