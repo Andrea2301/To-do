@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using System;
 using System.Collections.Generic;
@@ -85,8 +86,8 @@ namespace DoItNow.Services
             if (providerPref == "Groq")
             {
                 if (!string.IsNullOrWhiteSpace(groqKey))
-                    return (true, "Groq", $"⚡ Groq Cloud Activo ({GroqDefaultModel})");
-                return (false, "Groq", "⚠️ Ingresa tu API Key de Groq en Configuración");
+                    return (true, "Groq", Loc.F("⚡ Groq Cloud Activo ({0})", GroqDefaultModel));
+                return (false, "Groq", Loc.T("⚠️ Ingresa tu API Key de Groq en Configuración"));
             }
 
             if (providerPref == "Ollama")
@@ -94,24 +95,24 @@ namespace DoItNow.Services
                 if (ollamaOnline)
                 {
                     var model = await GetOllamaModelNameAsync();
-                    return (true, "Ollama", $"🟢 Ollama Local ({model})");
+                    return (true, "Ollama", Loc.F("🟢 Ollama Local ({0})", model));
                 }
-                return (false, "Ollama", "🔴 Ollama desconectado. Ejecuta 'ollama serve'");
+                return (false, "Ollama", Loc.T("🔴 Ollama desconectado. Ejecuta 'ollama serve'"));
             }
 
             // Modo "Auto" (Híbrido)
             if (ollamaOnline)
             {
                 var model = await GetOllamaModelNameAsync();
-                return (true, "Ollama", $"🟢 Ollama Local ({model})");
+                return (true, "Ollama", Loc.F("🟢 Ollama Local ({0})", model));
             }
 
             if (!string.IsNullOrWhiteSpace(groqKey))
             {
-                return (true, "Groq", $"⚡ Groq Cloud Fallback ({GroqDefaultModel})");
+                return (true, "Groq", Loc.F("⚡ Groq Cloud Fallback ({0})", GroqDefaultModel));
             }
 
-            return (false, "None", "ℹ️ Inicia Ollama o ingresa API Key en Configuración");
+            return (false, "None", Loc.T("ℹ️ Inicia Ollama o ingresa API Key en Configuración"));
         }
 
         /// <summary>
@@ -157,9 +158,10 @@ namespace DoItNow.Services
 
             if (!isReady)
             {
-                return "⚠️ No se detectó conexión con la IA.\n\n" +
-                       "• Opción 1: Ejecuta 'ollama serve' en tu PC si tienes Ollama instalado.\n" +
-                       "• Opción 2: Ve a 'Configuración' e ingresa una clave gratuita de Groq (console.groq.com) para usar la IA en la nube sin instalar nada.";
+                return Loc.T(
+                    "⚠️ No se detectó conexión con la IA.\n\n" +
+                    "• Opción 1: Ejecuta 'ollama serve' en tu PC si tienes Ollama instalado.\n" +
+                    "• Opción 2: Ve a 'Configuración' e ingresa una clave gratuita de Groq (console.groq.com) para usar la IA en la nube sin instalar nada.");
             }
 
             if (provider == "Ollama")
@@ -208,11 +210,11 @@ namespace DoItNow.Services
                         return contentElement.GetString() ?? string.Empty;
                     }
                 }
-                return $"Error en Ollama (código {response.StatusCode}): {response.ReasonPhrase}";
+                return Loc.F("Error en Ollama (código {0}): {1}", (int)response.StatusCode, response.ReasonPhrase);
             }
             catch (Exception ex)
             {
-                return $"Error de conexión con Ollama: {ex.Message}";
+                return Loc.F("Error de conexión con Ollama: {0}", ex.Message);
             }
         }
 
@@ -221,7 +223,7 @@ namespace DoItNow.Services
             var apiKey = await _settingsService.GetGroqApiKeyAsync();
             if (string.IsNullOrWhiteSpace(apiKey))
             {
-                return "⚠️ Por favor ingresa tu API Key gratuita de Groq en Configuración.";
+                return Loc.T("⚠️ Por favor ingresa tu API Key gratuita de Groq en Configuración.");
             }
 
             var messagesPayload = new List<object>
@@ -270,11 +272,11 @@ namespace DoItNow.Services
             }
             catch (TaskCanceledException)
             {
-                return "⌛ Groq tardó demasiado en responder. Inténtalo de nuevo.";
+                return Loc.T("⌛ Groq tardó demasiado en responder. Inténtalo de nuevo.");
             }
             catch (Exception ex)
             {
-                return $"🌐 No pude conectar con Groq Cloud: {ex.Message}";
+                return Loc.F("🌐 No pude conectar con Groq Cloud: {0}", ex.Message);
             }
         }
 
@@ -286,16 +288,16 @@ namespace DoItNow.Services
             return status switch
             {
                 HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden =>
-                    "🔑 Tu API Key de Groq no es válida o no tiene permisos. Revísala en Configuración.",
+                    Loc.T("🔑 Tu API Key de Groq no es válida o no tiene permisos. Revísala en Configuración."),
                 HttpStatusCode.TooManyRequests =>
-                    "⏳ Groq está limitando las solicitudes. Espera unos segundos e inténtalo de nuevo.",
+                    Loc.T("⏳ Groq está limitando las solicitudes. Espera unos segundos e inténtalo de nuevo."),
                 HttpStatusCode.NotFound =>
-                    "🧩 El modelo de Groq configurado no está disponible. Revisa los modelos activos en console.groq.com/docs/models.",
+                    Loc.T("🧩 El modelo de Groq configurado no está disponible. Revisa los modelos activos en console.groq.com/docs/models."),
                 HttpStatusCode.BadRequest when detail.Contains("model", StringComparison.OrdinalIgnoreCase) =>
-                    "🧩 Groq no reconoce el modelo solicitado. Revisa los modelos activos en console.groq.com/docs/models.",
+                    Loc.T("🧩 Groq no reconoce el modelo solicitado. Revisa los modelos activos en console.groq.com/docs/models."),
                 _ => string.IsNullOrWhiteSpace(detail)
-                    ? $"⚠️ Groq no pudo completar la solicitud ({(int)status})."
-                    : $"⚠️ Groq respondió con un error ({(int)status}): {detail}"
+                    ? Loc.F("⚠️ Groq no pudo completar la solicitud ({0}).", (int)status)
+                    : Loc.F("⚠️ Groq respondió con un error ({0}): {1}", (int)status, detail)
             };
         }
 

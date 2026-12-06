@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using DoItNow.Views;
@@ -20,6 +21,7 @@ namespace DoItNow
         {
             base.OnStartup(e);
 
+            ApplyStartupLanguage(e.Args);
             ApplyStartupTheme(e.Args);
 
             // Evita que la app se cierre sola ante excepciones en el hilo principal / UI
@@ -50,6 +52,31 @@ namespace DoItNow
             }
 
             ShowLogin();
+        }
+
+        /// <summary>
+        /// Aplica el idioma antes de crear la primera ventana. Prioridad:
+        /// <c>--lang=</c> &gt; idioma global guardado en profiles.json &gt; español.
+        /// </summary>
+        private static void ApplyStartupLanguage(string[] args)
+        {
+            try
+            {
+                var forced = args.FirstOrDefault(a =>
+                    a.StartsWith("--lang=", StringComparison.OrdinalIgnoreCase));
+
+                if (!string.IsNullOrWhiteSpace(forced))
+                {
+                    LocalizationService.Instance.SetLanguage(forced.Substring("--lang=".Length).Trim());
+                    return;
+                }
+
+                LocalizationService.Instance.SetLanguage(new ProfileService().GetLanguage());
+            }
+            catch
+            {
+                // Si falla, se queda el español por defecto.
+            }
         }
 
         /// <summary>
@@ -165,10 +192,10 @@ namespace DoItNow
             LogException("DispatcherUnhandledException", e.Exception);
             
             var msg = $"{e.Exception.Message}\n\n" +
-                      $"Método: {e.Exception.TargetSite}\n\n" +
-                      $"Pila de llamadas:\n{e.Exception.StackTrace}";
+                      $"{Loc.T("Método:")} {e.Exception.TargetSite}\n\n" +
+                      $"{Loc.T("Pila de llamadas:")}\n{e.Exception.StackTrace}";
 
-            MessageBox.Show(msg, "DoItNow - Error Detectado", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(msg, Loc.T("DoItNow - Error Detectado"), MessageBoxButton.OK, MessageBoxImage.Warning);
             
             // Marca como manejado para evitar que el proceso finalice abruptamente
             e.Handled = true;

@@ -6,12 +6,14 @@
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:conv="clr-namespace:DoItNow.Converters"
              xmlns:controls="clr-namespace:DoItNow.Controls"
+             xmlns:loc="clr-namespace:DoItNow.Localization"
              mc:Ignorable="d"
              d:DesignHeight="650" d:DesignWidth="980">
 
     <UserControl.Resources>
         <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
         <conv:BoolToInverseVisibilityConverter x:Key="InvBoolToVis"/>
+        <conv:LocalizedStringConverter x:Key="LocalizedString"/>
 
         <Style x:Key="NoteTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}"/>
@@ -128,7 +130,7 @@
                     <StackPanel Orientation="Horizontal">
                         <fa:IconImage Icon="Code" Width="20" Height="20"
                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
-                        <TextBlock Text="Notas de código" FontSize="20" FontWeight="Bold"
+                        <TextBlock loc:Loc.Tr="Notas de código" FontSize="20" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="9"
                                 Padding="9,3" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -136,7 +138,7 @@
                                        Foreground="{DynamicResource TextMutedStrongBrush}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Pega fragmentos con resaltado de sintaxis, números de línea y exportación a archivos reales."
+                    <TextBlock loc:Loc.Tr="Pega fragmentos con resaltado de sintaxis, números de línea y exportación a archivos reales."
                                FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="28,2,0,0"/>
                 </StackPanel>
 
@@ -159,12 +161,12 @@
                             <fa:IconImage Icon="Search" Width="10" Height="10"
                                           Foreground="{DynamicResource TextMutedBrush}"
                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="Buscar notas..." FontSize="11"
+                            <TextBlock loc:Loc.Tr="Buscar notas..." FontSize="11"
                                        Foreground="{DynamicResource TextMutedBrush}"/>
                         </StackPanel>
                     </Grid>
                     <Button Command="{Binding NewNoteCommand}" Style="{StaticResource NotePrimaryButton}"
-                            Content="+ Nueva nota" Padding="14,8"/>
+                            loc:Loc.Content="+ Nueva nota" Padding="14,8"/>
                 </StackPanel>
             </Grid>
 
@@ -185,11 +187,11 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Margin="0,0,0,8">
-                            <TextBlock Text="MIS NOTAS" FontSize="10" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="MIS NOTAS" FontSize="10" FontWeight="Bold"
                                        Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                             <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceMutedBrush}"
                                     CornerRadius="9" Padding="8,2">
-                                <TextBlock Text="{Binding Notes.Count, StringFormat='{}{0} notas'}"
+                                <TextBlock Text="{Binding NotesCountLabel}"
                                            FontSize="9" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextMutedStrongBrush}"/>
                             </Border>
@@ -250,7 +252,7 @@
                                                        Foreground="{DynamicResource TextPrimaryBrush}"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                <TextBlock Text="{Binding Language}" FontSize="9" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Language, Converter={StaticResource LocalizedString}}" FontSize="9" FontWeight="SemiBold"
                                                            Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                                 <TextBlock Text="  ·  " FontSize="9"
                                                            Foreground="{DynamicResource TextSubtleBrush}"/>
@@ -292,14 +294,14 @@
                                            Foreground="{DynamicResource AccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <TextBlock Text="Tu bloc de notas de código" FontSize="16" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Tu bloc de notas de código" FontSize="16" FontWeight="Bold"
                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"
                                        Margin="0,14,0,4"/>
-                            <TextBlock Text="Crea una nota, pega el fragmento y elige el lenguaje. El editor añade números de línea y resaltado de sintaxis."
+                            <TextBlock loc:Loc.Tr="Crea una nota, pega el fragmento y elige el lenguaje. El editor añade números de línea y resaltado de sintaxis."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        TextWrapping="Wrap" TextAlignment="Center"/>
                             <Button Command="{Binding NewNoteCommand}" Style="{StaticResource NotePrimaryButton}"
-                                    Content="+ Crear primera nota" Margin="0,16,0,0" Padding="18,10"
+                                    loc:Loc.Content="+ Crear primera nota" Margin="0,16,0,0" Padding="18,10"
                                     HorizontalAlignment="Center"/>
                         </StackPanel>
 
@@ -309,9 +311,9 @@
                                     Margin="0,40,0,40">
                             <TextBlock Text="⌨" FontSize="34" HorizontalAlignment="Center" Margin="0,0,0,8"
                                        Foreground="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text="Selecciona o crea una nota" FontSize="14" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Selecciona o crea una nota" FontSize="14" FontWeight="Bold"
                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="El editor detecta el lenguaje y resalta la sintaxis automáticamente."
+                            <TextBlock loc:Loc.Tr="El editor detecta el lenguaje y resalta la sintaxis automáticamente."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360" Margin="0,4,0,0"/>
                         </StackPanel>
@@ -333,31 +335,37 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="TÍTULO DE LA NOTA" FontSize="9" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="TÍTULO DE LA NOTA" FontSize="9" FontWeight="Bold"
                                                Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                                     <TextBox Text="{Binding EditTitle, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource NoteTextBox}" FontWeight="SemiBold"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                    <TextBlock Text="LENGUAJE" FontSize="9" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="LENGUAJE" FontSize="9" FontWeight="Bold"
                                                Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,4"/>
                                     <ComboBox ItemsSource="{Binding Languages}"
                                               SelectedItem="{Binding EditLanguage, Mode=TwoWay}"
-                                              Padding="10,6"/>
+                                              Padding="10,6">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Converter={StaticResource LocalizedString}}"/>
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom">
                                     <Button Command="{Binding SaveNoteCommand}" Style="{StaticResource NotePrimaryButton}"
                                             Content="{Binding SaveButtonText}" Margin="0,0,6,0"/>
                                     <Button Command="{Binding CopyContentCommand}" Style="{StaticResource NoteGhostButton}"
-                                            Content="📋" ToolTip="Copiar contenido" Margin="0,0,6,0"/>
+                                            Content="📋" loc:Loc.Tip="Copiar contenido" Margin="0,0,6,0"/>
                                     <Button Command="{Binding DuplicateNoteCommand}" Style="{StaticResource NoteGhostButton}"
-                                            Content="⧉" ToolTip="Duplicar nota" Margin="0,0,6,0"/>
+                                            Content="⧉" loc:Loc.Tip="Duplicar nota" Margin="0,0,6,0"/>
                                     <Button Command="{Binding ExportNoteCommand}" Style="{StaticResource NoteGhostButton}"
-                                            Content="⬇" ToolTip="Exportar archivo" Margin="0,0,6,0"/>
+                                            Content="⬇" loc:Loc.Tip="Exportar archivo" Margin="0,0,6,0"/>
                                     <Button Command="{Binding DeleteNoteCommand}" Style="{StaticResource NoteDangerButton}"
-                                            Content="🗑" ToolTip="Eliminar nota"
+                                            Content="🗑" loc:Loc.Tip="Eliminar nota"
                                             Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"/>
                                 </StackPanel>
                             </Grid>

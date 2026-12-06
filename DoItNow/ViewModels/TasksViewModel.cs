@@ -1,9 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
+using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Windows;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace DoItNow.ViewModels
 {
@@ -21,6 +25,14 @@ namespace DoItNow.ViewModels
         public ObservableCollection<TaskItem> Tasks { get; } = new();
         public ObservableCollection<TaskItem> FilteredTasks { get; } = new();
 
+        /// <summary>Columnas del tablero: Pendientes, En curso y Completadas.</summary>
+        public ObservableCollection<TaskBoardColumn> BoardColumns { get; } = new()
+        {
+            new TaskBoardColumn("Pending", "Pendientes", canAdd: true),
+            new TaskBoardColumn("Active", "En curso", canAdd: true),
+            new TaskBoardColumn("Completed", "Completadas", canAdd: false)
+        };
+
         // --- Propiedades reactivas ---
         [ObservableProperty] private string _newTitle = string.Empty;
         [ObservableProperty] private string _newDescription = string.Empty;
@@ -32,13 +44,32 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private bool _isFormVisible;
         [ObservableProperty] private bool _hasFilteredTasks;
 
+        /// <summary>Vista activa: Board (tablero) o List (tarjetas).</summary>
+        [ObservableProperty] private string _viewMode = "Board";
+
+        /// <summary>Estado con el que se creará la tarea desde una columna.</summary>
+        [ObservableProperty] private State _newState = State.Pending;
+
         // Filtros reactivos
         [ObservableProperty] private string _searchText = string.Empty;
         [ObservableProperty] private TaskCategory? _selectedCategoryFilter;
         [ObservableProperty] private DateTime? _selectedDateFilter;
 
         /// <summary>Opción del selector de categorías (incluye "Todas").</summary>
-        public sealed record CategoryFilterOption(string Label, TaskCategory? Value);
+        public sealed class CategoryFilterOption : ObservableObject
+        {
+            public CategoryFilterOption(string key, TaskCategory? value)
+            {
+                Key = key;
+                Value = value;
+            }
+
+            public string Key { get; }
+            public TaskCategory? Value { get; }
+            public string Label => Loc.T(Key);
+
+            public void RefreshLocalization() => OnPropertyChanged(nameof(Label));
+        }
 
         public IReadOnlyList<CategoryFilterOption> CategoryFilterOptions { get; } = new[]
         {
@@ -126,6 +157,27 @@ namespace DoItNow.ViewModels
             }
 
             HasFilteredTasks = FilteredTasks.Count > 0;
+            RebuildBoard();
+        }
+
+        /// <summary>Reparte las tareas filtradas entre las columnas del tablero.</summary>
+        public void RebuildBoard()
+        {
+            foreach (var column in BoardColumns)
+            {
+                column.Tasks.Clear();
+                column.RefreshCount();
+            }
+
+            foreach (var task in FilteredTasks)
+            {
+                var key = TaskBoardColumn.GroupKeyFor(task);
+                var column = BoardColumns.FirstOrDefault(c => c.StateKey == key) ?? BoardColumns[0];
+                column.Tasks.Add(task);
+            }
+
+            foreach (var column in BoardColumns)
+                column.RefreshCount();
         }
 
         [RelayCommand]
@@ -155,6 +207,7 @@ namespace DoItNow.ViewModels
                 Description = NewDescription.Trim(),
                 Priority = NewPriority,
                 Category = NewCategory,
+                State = NewState,
                 DueDate = SelectedDateFilter ?? NewDueDate,
                 CreatedAt = DateTime.Now
             };
@@ -165,7 +218,9 @@ namespace DoItNow.ViewModels
             ClearForm();
             IsFormVisible = false;
 
-            ToastService.Success($"Tarea \"{added.Title}\" creada", "Nueva tarea");
+            ToastService.Success(
+                Loc.F("Tarea \"{0}\" creada", added.Title),
+                Loc.T("Nueva tarea"));
             TaskChanged?.Invoke();
         }
 
@@ -179,8 +234,10 @@ namespace DoItNow.ViewModels
             task.CompletedAt = task.IsCompleted ? DateTime.Now : null;
 
             ToastService.Success(
-                task.IsCompleted ? $"¡Completaste \"{task.Title}\"! 🎉" : $"Reabriste \"{task.Title}\"",
-                task.IsCompleted ? "Progreso" : "Tarea reabierta");
+                task.IsCompleted
+                    ? Loc.F("¡Completaste \"{0}\"! 🎉", task.Title)
+                    : Loc.F("Reabriste \"{0}\"", task.Title),
+                task.IsCompleted ? Loc.T("Progreso") : Loc.T("Tarea reabierta"));
 
             ApplyFilter();
             TaskChanged?.Invoke();
@@ -217,7 +274,9 @@ namespace DoItNow.ViewModels
             ClearForm();
             IsFormVisible = false;
 
-            ToastService.Success($"Cambios guardados en \"{editedTitle}\"", "Tarea actualizada");
+            ToastService.Success(
+                Loc.F("Cambios guardados en \"{0}\"", editedTitle),
+                Loc.T("Tarea actualizada"));
             TaskChanged?.Invoke();
         }
 
@@ -226,20 +285,18 @@ namespace DoItNow.ViewModels
         {
             if (task == null) return;
 
-            var result = MessageBox.Show(
-                $"¿Eliminar \"{task.Title}\"?",
-                "Eliminar Tarea",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+            if (!DialogService.Confirm(
+                    Loc.T("Eliminar tarea"),
+                    Loc.F("¿Eliminar \"{0}\"?", task.Title)))
+                return;
 
-            if (result == MessageBoxResult.Yes)
-            {
-                await _taskService.DeleteTaskAsync(task.Id);
-                Tasks.Remove(task);
-                ApplyFilter();
-                ToastService.Info($"Tarea \"{task.Title}\" eliminada", "Eliminada");
-                TaskChanged?.Invoke();
-            }
+            await _taskService.DeleteTaskAsync(task.Id);
+            Tasks.Remove(task);
+            ApplyFilter();
+            ToastService.Info(
+                Loc.F("Tarea \"{0}\" eliminada", task.Title),
+                Loc.T("Eliminada"));
+            TaskChanged?.Invoke();
         }
 
         [RelayCommand]
@@ -247,6 +304,55 @@ namespace DoItNow.ViewModels
         {
             ClearForm();
             IsFormVisible = true;
+        }
+
+        /// <summary>Abre el formulario y crea la tarea en la columna indicada.</summary>
+        [RelayCommand]
+        private void ShowAddTaskForState(string stateKey)
+        {
+            ClearForm();
+            NewState = string.Equals(stateKey, "Active", StringComparison.OrdinalIgnoreCase)
+                ? State.Active
+                : State.Pending;
+            IsFormVisible = true;
+        }
+
+        [RelayCommand]
+        private void SetViewMode(string mode)
+        {
+            if (!string.IsNullOrWhiteSpace(mode))
+                ViewMode = mode;
+        }
+
+        [RelayCommand]
+        private Task StartTaskAsync(TaskItem? task) => ChangeStateAsync(task, State.Active);
+
+        [RelayCommand]
+        private Task PauseTaskAsync(TaskItem? task) => ChangeStateAsync(task, State.Pending);
+
+        private async Task ChangeStateAsync(TaskItem? task, State state)
+        {
+            if (task == null || task.State == state) return;
+
+            await _taskService.UpdateTaskStateAsync(task.Id, state);
+            task.State = state;
+            ApplyFilter();
+
+            ToastService.Success(
+                Loc.F("Cambios guardados en \"{0}\"", task.Title),
+                Loc.T("Tarea actualizada"));
+            TaskChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Mueve una tarjeta a la columna indicada al soltarla (arrastrar y soltar).
+        /// La columna Completadas marca la tarea como hecha; las demás la reabren.
+        /// </summary>
+        public async Task MoveTaskToStateAsync(TaskItem? task, string stateKey)
+        {
+            if (task == null) return;
+
+            await ChangeStateAsync(task, TaskBoardColumn.StateFor(stateKey));
         }
 
         [RelayCommand]
@@ -262,11 +368,28 @@ namespace DoItNow.ViewModels
             NewDescription = string.Empty;
             NewPriority = Priority.High;
             NewCategory = TaskCategory.Health;
+            NewState = State.Pending;
             NewDueDate = DateTime.Today;
             SelectedTask = null;
             IsEditing = false;
         }
 
         public async Task RefreshAsync() => await LoadTasksAsync();
+
+        /// <summary>Reaplica etiquetas y vuelve a pintar la lista tras cambiar de idioma.</summary>
+        public void RefreshLocalization()
+        {
+            foreach (var option in CategoryFilterOptions)
+                option.RefreshLocalization();
+
+            foreach (var column in BoardColumns)
+                column.RefreshLocalization();
+
+            OnPropertyChanged(nameof(CategoryFilterOptions));
+            OnPropertyChanged(nameof(Priorities));
+            OnPropertyChanged(nameof(Categories));
+
+            _ = LoadTasksAsync();
+        }
     }
 }

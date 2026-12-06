@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:conv="clr-namespace:DoItNow.Converters"
+             xmlns:loc="clr-namespace:DoItNow.Localization"
              mc:Ignorable="d"
              d:DesignHeight="650" d:DesignWidth="980">
 
@@ -12,6 +13,7 @@
         <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
         <conv:BoolToInverseVisibilityConverter x:Key="InvBoolToVis"/>
         <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis"/>
+        <conv:LocalizedStringConverter x:Key="EntryTypeLabel"/>
 
         <Style x:Key="VaultTextBox" TargetType="TextBox">
             <Setter Property="Background" Value="{DynamicResource SurfaceInputBrush}"/>
@@ -159,7 +161,7 @@
                     <StackPanel Orientation="Horizontal">
                         <fa:IconImage Icon="Key" Width="20" Height="20"
                                       Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
-                        <TextBlock Text="Bóveda de claves" FontSize="20" FontWeight="Bold"
+                        <TextBlock loc:Loc.Tr="Bóveda de claves" FontSize="20" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="9"
                                 Padding="9,3" Margin="12,0,0,0" VerticalAlignment="Center">
@@ -167,43 +169,43 @@
                                        Foreground="{DynamicResource TextMutedStrongBrush}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Guarda API keys, tokens y contraseñas cifradas con AES-GCM. Se muestran solo cuando tú lo pides."
+                    <TextBlock loc:Loc.Tr="Guarda API keys, tokens y contraseñas cifradas con AES-GCM. Se muestran solo cuando tú lo pides."
                                FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="28,2,0,0"/>
                 </StackPanel>
 
                 <WrapPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding ExportVaultCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="⬆ Exportar" Margin="0,0,6,0"
+                            loc:Loc.Content="⬆ Exportar" Margin="0,0,6,0"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding ImportVaultCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="⬇ Importar" Margin="0,0,6,0"
+                            loc:Loc.Content="⬇ Importar" Margin="0,0,6,0"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding ImportAwsCredentialsCommand}" Style="{StaticResource VaultGhostButton}"
                             Content="☁ AWS" Margin="0,0,6,0"
-                            ToolTip="Importar credenciales de AWS (CSV de IAM o archivo credentials)"
+                            loc:Loc.Tip="Importar credenciales de AWS (CSV de IAM o archivo credentials)"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding ImportEnvFileCommand}" Style="{StaticResource VaultGhostButton}"
                             Content="⚙ .env" Margin="0,0,6,0"
-                            ToolTip="Importar variables de un archivo .env como entradas cifradas"
+                            loc:Loc.Tip="Importar variables de un archivo .env como entradas cifradas"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding OpenBackupsCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="🗄 Respaldos" Margin="0,0,6,0"
-                            ToolTip="Respaldar el vault cifrado en una carpeta o en Google Drive"
+                            loc:Loc.Content="🗄 Respaldos" Margin="0,0,6,0"
+                            loc:Loc.Tip="Respaldar el vault cifrado en una carpeta o en Google Drive"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding SetupMasterPasswordCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="🔐 Activar contraseña" Margin="0,0,6,0"
+                            loc:Loc.Content="🔐 Activar contraseña" Margin="0,0,6,0"
                             Visibility="{Binding CanConfigurePassword, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding ChangeMasterPasswordCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="🔑 Cambiar contraseña" Margin="0,0,6,0"
+                            loc:Loc.Content="🔑 Cambiar contraseña" Margin="0,0,6,0"
                             Visibility="{Binding CanManageMasterPassword, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding RemoveMasterPasswordCommand}" Style="{StaticResource VaultDangerButton}"
-                            Content="Quitar" Margin="0,0,6,0"
+                            loc:Loc.Content="Quitar" Margin="0,0,6,0"
                             Visibility="{Binding CanManageMasterPassword, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding LockCommand}" Style="{StaticResource VaultGhostButton}"
-                            Content="🔒 Bloquear" Margin="0,0,6,0"
+                            loc:Loc.Content="🔒 Bloquear" Margin="0,0,6,0"
                             Visibility="{Binding CanManageMasterPassword, Converter={StaticResource BoolToVis}}"/>
                     <Button Command="{Binding NewEntryCommand}" Style="{StaticResource VaultPrimaryButton}"
-                            Content="+ Nueva clave"
+                            loc:Loc.Content="+ Nueva clave"
                             Visibility="{Binding IsUnlocked, Converter={StaticResource BoolToVis}}"/>
                 </WrapPanel>
             </Grid>
@@ -220,15 +222,15 @@
                                        Foreground="{DynamicResource AccentBrush}"/>
                         </Border>
 
-                        <TextBlock Text="Bóveda bloqueada" FontSize="18" FontWeight="Bold"
+                        <TextBlock loc:Loc.Tr="Bóveda bloqueada" FontSize="18" FontWeight="Bold"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    HorizontalAlignment="Center" Margin="0,16,0,4"/>
-                        <TextBlock Text="Introduce tu contraseña maestra para descifrar tus claves."
+                        <TextBlock loc:Loc.Tr="Introduce tu contraseña maestra para descifrar tus claves."
                                    FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    HorizontalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center"
                                    Margin="0,0,0,18"/>
 
-                        <TextBlock Text="CONTRASEÑA MAESTRA" FontSize="9" FontWeight="Bold"
+                        <TextBlock loc:Loc.Tr="CONTRASEÑA MAESTRA" FontSize="9" FontWeight="Bold"
                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                         <Border Background="{DynamicResource SurfaceInputBrush}"
                                 BorderBrush="{DynamicResource BorderSoftBrush}" BorderThickness="1"
@@ -247,9 +249,9 @@
                                    Visibility="{Binding UnlockError, Converter={StaticResource StringNotEmptyToVis}}"/>
 
                         <Button Style="{StaticResource VaultPrimaryButton}" Click="Unlock_Click"
-                                Content="Desbloquear bóveda" Padding="18,10"/>
+                                loc:Loc.Content="Desbloquear bóveda" Padding="18,10"/>
 
-                        <TextBlock Text="La contraseña maestra no se guarda en disco. Si la olvidas, las claves no se pueden recuperar."
+                        <TextBlock loc:Loc.Tr="La contraseña maestra no se guarda en disco. Si la olvidas, las claves no se pueden recuperar."
                                    FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                    TextWrapping="Wrap" TextAlignment="Center" Margin="0,14,0,0"/>
                     </StackPanel>
@@ -277,11 +279,11 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <TextBlock Text="TUS CLAVES" FontSize="10" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="TUS CLAVES" FontSize="10" FontWeight="Bold"
                                        Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                             <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceMutedBrush}"
                                     CornerRadius="9" Padding="8,2">
-                                <TextBlock Text="{Binding Entries.Count, StringFormat='{}{0} entradas'}"
+                                <TextBlock Text="{Binding EntriesCountLabel}"
                                            FontSize="9" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextMutedStrongBrush}"/>
                             </Border>
@@ -311,7 +313,7 @@
                                     <fa:IconImage Icon="Search" Width="10" Height="10"
                                                   Foreground="{DynamicResource TextMutedBrush}"
                                                   VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                    <TextBlock Text="Buscar claves..." FontSize="11"
+                                    <TextBlock loc:Loc.Tr="Buscar claves..." FontSize="11"
                                                Foreground="{DynamicResource TextMutedBrush}"/>
                                 </StackPanel>
                             </Grid>
@@ -369,7 +371,7 @@
                                                            Foreground="{DynamicResource TextPrimaryBrush}"
                                                            TextTrimming="CharacterEllipsis"/>
                                                 <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                    <TextBlock Text="{Binding EntryType}" FontSize="9" FontWeight="SemiBold"
+                                                    <TextBlock Text="{Binding EntryType, Converter={StaticResource EntryTypeLabel}}" FontSize="9" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                                     <TextBlock Text="  ·  " FontSize="9"
                                                                Foreground="{DynamicResource TextSubtleBrush}"/>
@@ -413,14 +415,14 @@
                                            Foreground="{DynamicResource AccentBrush}"
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <TextBlock Text="Tu bóveda está vacía" FontSize="16" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Tu bóveda está vacía" FontSize="16" FontWeight="Bold"
                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"
                                        Margin="0,14,0,4"/>
-                            <TextBlock Text="Guarda aquí tus API keys, tokens y contraseñas. Cada entrada se cifra con AES-256-GCM antes de tocar el disco."
+                            <TextBlock loc:Loc.Tr="Guarda aquí tus API keys, tokens y contraseñas. Cada entrada se cifra con AES-256-GCM antes de tocar el disco."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        TextWrapping="Wrap" TextAlignment="Center"/>
                             <Button Command="{Binding NewEntryCommand}" Style="{StaticResource VaultPrimaryButton}"
-                                    Content="+ Crear primera clave" Margin="0,16,0,0" Padding="18,10"
+                                    loc:Loc.Content="+ Crear primera clave" Margin="0,16,0,0" Padding="18,10"
                                     HorizontalAlignment="Center"/>
                         </StackPanel>
 
@@ -430,9 +432,9 @@
                                     Margin="0,40,0,40">
                             <TextBlock Text="🔑" FontSize="34" HorizontalAlignment="Center" Margin="0,0,0,8"
                                        Foreground="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text="Selecciona una clave" FontSize="14" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Selecciona una clave" FontSize="14" FontWeight="Bold"
                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Elige una entrada de la lista o crea una nueva. El secreto permanece oculto hasta que lo reveles."
+                            <TextBlock loc:Loc.Tr="Elige una entrada de la lista o crea una nueva. El secreto permanece oculto hasta que lo reveles."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        TextWrapping="Wrap" TextAlignment="Center" MaxWidth="360" Margin="0,4,0,0"/>
                         </StackPanel>
@@ -445,7 +447,7 @@
                                 <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="12"
                                         Padding="12,8" Margin="0,0,0,12"
                                         Visibility="{Binding UsesWindowsProtection, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="🛡 Protegida por Windows (DPAPI). Configura una contraseña maestra para exportar e importar en otros equipos."
+                                    <TextBlock loc:Loc.Tr="🛡 Protegida por Windows (DPAPI). Configura una contraseña maestra para exportar e importar en otros equipos."
                                                FontSize="10" Foreground="{DynamicResource TextMutedStrongBrush}"
                                                TextWrapping="Wrap"/>
                                 </Border>
@@ -458,18 +460,24 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                        <TextBlock Text="TÍTULO" FontSize="9" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="TÍTULO" FontSize="9" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                         <TextBox Text="{Binding EditTitle, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource VaultTextBox}"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="TIPO" FontSize="9" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="TIPO" FontSize="9" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                         <ComboBox ItemsSource="{Binding EntryTypes}"
                                                   SelectedItem="{Binding EditEntryType, Mode=TwoWay}"
-                                                  Padding="10,7"/>
+                                                  Padding="10,7">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Converter={StaticResource EntryTypeLabel}}"/>
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
                                     </StackPanel>
                                 </Grid>
 
@@ -481,7 +489,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" Margin="0,0,12,0">
-                                        <TextBlock Text="USUARIO / CUENTA" FontSize="9" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="USUARIO / CUENTA" FontSize="9" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                         <Grid>
                                             <TextBox Text="{Binding EditUsername, UpdateSourceTrigger=PropertyChanged}"
@@ -490,14 +498,14 @@
                                                     HorizontalAlignment="Right" VerticalAlignment="Center"
                                                     Background="Transparent" BorderThickness="0"
                                                     Cursor="Hand" Padding="8,4" Margin="0,0,2,0"
-                                                    ToolTip="Copiar usuario">
+                                                    loc:Loc.Tip="Copiar usuario">
                                                 <TextBlock Text="📋" FontSize="11"/>
                                             </Button>
                                         </Grid>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1">
-                                        <TextBlock Text="URL / SERVICIO" FontSize="9" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="URL / SERVICIO" FontSize="9" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                         <TextBox Text="{Binding EditUrl, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource VaultTextBox}" Padding="10,7"/>
@@ -505,7 +513,7 @@
                                 </Grid>
 
                                 <!-- Secret -->
-                                <TextBlock Text="SECRETO / TOKEN" FontSize="9" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="SECRETO / TOKEN" FontSize="9" FontWeight="Bold"
                                            Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                 <Grid Margin="0,0,0,12">
                                     <Grid.ColumnDefinitions>
@@ -532,14 +540,14 @@
 
                                     <Button Grid.Column="1" Command="{Binding ToggleSecretCommand}"
                                             Style="{StaticResource VaultGhostButton}" Content="👁"
-                                            Margin="8,0,0,0" ToolTip="Mostrar u ocultar el secreto"/>
+                                            Margin="8,0,0,0" loc:Loc.Tip="Mostrar u ocultar el secreto"/>
                                     <Button Grid.Column="2" Command="{Binding CopySecretCommand}"
                                             Style="{StaticResource VaultGhostButton}" Content="📋"
-                                            Margin="6,0,0,0" ToolTip="Copiar secreto"/>
+                                            Margin="6,0,0,0" loc:Loc.Tip="Copiar secreto"/>
                                 </Grid>
 
                                 <!-- Notes -->
-                                <TextBlock Text="NOTAS (SE CIFRAN TAMBIÉN)" FontSize="9" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="NOTAS (SE CIFRAN TAMBIÉN)" FontSize="9" FontWeight="Bold"
                                            Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,5"/>
                                 <TextBox Text="{Binding EditNotes, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource VaultTextBox}"
@@ -550,7 +558,7 @@
                                 <!-- Attachments -->
                                 <Grid Margin="0,0,0,6">
                                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="ARCHIVOS ADJUNTOS" FontSize="9" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="ARCHIVOS ADJUNTOS" FontSize="9" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}"/>
                                         <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8"
                                                 Padding="6,1" Margin="8,0,0,0"
@@ -563,14 +571,14 @@
 
                                     <Button Command="{Binding AddAttachmentCommand}"
                                             Style="{StaticResource VaultGhostButton}"
-                                            Content="📎 Adjuntar archivo" Padding="10,5"
+                                            loc:Loc.Content="📎 Adjuntar archivo" Padding="10,5"
                                             HorizontalAlignment="Right"/>
                                 </Grid>
 
                                 <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="12"
                                         Padding="12,10" Margin="0,0,0,6"
                                         Visibility="{Binding HasAttachments, Converter={StaticResource InvBoolToVis}}">
-                                    <TextBlock Text="Adjunta archivos cifrados: credenciales de AWS, certificados, JSON de servicio… Máximo 10 MB por archivo."
+                                    <TextBlock loc:Loc.Tr="Adjunta archivos cifrados: credenciales de AWS, certificados, JSON de servicio… Máximo 10 MB por archivo."
                                                FontSize="10" Foreground="{DynamicResource TextMutedStrongBrush}"
                                                TextWrapping="Wrap"/>
                                 </Border>
@@ -597,17 +605,17 @@
                                                                    TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock FontSize="9" Foreground="{DynamicResource TextMutedBrush}">
                                                             <Run Text="{Binding SizeLabel, Mode=OneWay}"/>
-                                                            <Run Text=" · cifrado AES-GCM"/>
+                                                            <Run loc:Loc.Tr=" · cifrado AES-GCM"/>
                                                         </TextBlock>
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                                         <Button Style="{StaticResource VaultIconButton}"
-                                                                Content="⤓" ToolTip="Guardar una copia descifrada"
+                                                                Content="⤓" loc:Loc.Tip="Guardar una copia descifrada"
                                                                 Command="{Binding DataContext.SaveAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"/>
                                                         <Button Style="{StaticResource VaultIconButton}"
-                                                                Content="🗑" ToolTip="Eliminar adjunto"
+                                                                Content="🗑" loc:Loc.Tip="Eliminar adjunto"
                                                                 Command="{Binding DataContext.DeleteAttachmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"/>
                                                     </StackPanel>
@@ -626,9 +634,9 @@
                                     </Grid.ColumnDefinitions>
 
                                     <Button Grid.Column="0" Command="{Binding SaveEntryCommand}"
-                                            Style="{StaticResource VaultPrimaryButton}" Content="💾 Guardar clave"/>
+                                            Style="{StaticResource VaultPrimaryButton}" loc:Loc.Content="💾 Guardar clave"/>
                                     <Button Grid.Column="1" Command="{Binding DeleteEntryCommand}"
-                                            Style="{StaticResource VaultDangerButton}" Content="🗑 Eliminar"
+                                            Style="{StaticResource VaultDangerButton}" loc:Loc.Content="🗑 Eliminar"
                                             Margin="8,0,0,0"
                                             Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"/>
 

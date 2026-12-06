@@ -1,9 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
+using System;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace DoItNow.ViewModels
 {
@@ -35,9 +38,9 @@ namespace DoItNow.ViewModels
             var hour = DateTime.Now.Hour;
             Greeting = hour switch
             {
-                < 12 => "¡Buenos días! 🌅",
-                < 18 => "¡Buenas tardes! ☀️",
-                _ => "¡Buenas noches! 🌙"
+                < 12 => Loc.T("¡Buenos días! 🌅"),
+                < 18 => Loc.T("¡Buenas tardes! ☀️"),
+                _ => Loc.T("¡Buenas noches! 🌙")
             };
         }
 
@@ -45,11 +48,11 @@ namespace DoItNow.ViewModels
         {
             MotivationText = (completed, pending) switch
             {
-                ( > 0, 0) => "¡Increíble! Completaste todo 🎉",
-                ( > 5, _) => "¡Gran avance hoy! Sigue así 💪",
-                ( > 0, _) => $"{completed} completadas, ¡tú puedes! 🚀",
-                (0, 0)    => "Sin tareas — ¡agrega tu primera! ✨",
-                _         => $"{pending} tarea(s) esperando tu atención"
+                ( > 0, 0) => Loc.T("¡Increíble! Completaste todo 🎉"),
+                ( > 5, _) => Loc.T("¡Gran avance hoy! Sigue así 💪"),
+                ( > 0, _) => Loc.F("{0} completadas, ¡tú puedes! 🚀", completed),
+                (0, 0)    => Loc.T("Sin tareas — ¡agrega tu primera! ✨"),
+                _         => Loc.F("{0} tarea(s) esperando tu atención", pending)
             };
         }
 
@@ -87,6 +90,13 @@ namespace DoItNow.ViewModels
             }
 
             HasUpcomingTasks = UpcomingTasks.Count > 0;
+        }
+
+        /// <summary>Recalcula saludo, motivación y listas tras cambiar de idioma.</summary>
+        public void RefreshLocalization()
+        {
+            SetGreeting();
+            _ = LoadStatsAsync();
         }
     }
 }

@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using Microsoft.Win32;
@@ -40,23 +41,28 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private string _editTitle = string.Empty;
         [ObservableProperty] private string _editContent = string.Empty;
         [ObservableProperty] private string _editLanguage = "C#";
-        [ObservableProperty] private string _statusMessage = "Cargando notas...";
+        [ObservableProperty] private string _statusMessage = Loc.T("Cargando notas...");
         [ObservableProperty] private int _lineCount;
         [ObservableProperty] private int _characterCount;
-        [ObservableProperty] private string _emptyListTitle = "Sin notas";
-        [ObservableProperty] private string _emptyListSubtitle = "Crea una nota y pega tu código.";
+        [ObservableProperty] private string _emptyListTitle = Loc.T("Sin notas");
+        [ObservableProperty] private string _emptyListSubtitle = Loc.T("Crea una nota y pega tu código.");
 
         public bool CanDelete => HasSelection && !IsNewNote && SelectedNote != null;
         public bool ShowEditorEmptyState => HasNotes && !HasSelection;
         public bool ShowListEmptyState => HasNotes && !HasFilteredNotes;
         public bool ShowOnboardingState => !HasNotes;
-        public string DirtyLabel => IsDirty ? "● Sin guardar" : "✓ Guardado";
-        public string SaveButtonText => IsNewNote ? "Crear nota" : "Guardar";
-        public string EditorStatus => $"{EditLanguage} · {LineCount} líneas · {CharacterCount} caracteres";
+        public string DirtyLabel => IsDirty ? Loc.T("● Sin guardar") : Loc.T("✓ Guardado");
+        public string SaveButtonText => IsNewNote ? Loc.T("Crear nota") : Loc.T("Guardar");
+        public string EditorStatus => Loc.F(
+            "{0} · {1} líneas · {2} caracteres", Loc.T(EditLanguage), LineCount, CharacterCount);
+        public string NotesCountLabel => Notes.Count == 1
+            ? Loc.F("{0} nota", Notes.Count)
+            : Loc.F("{0} notas", Notes.Count);
 
         public NotesViewModel(NoteService? noteService = null)
         {
             _noteService = noteService ?? new NoteService();
+            Notes.CollectionChanged += (_, _) => OnPropertyChanged(nameof(NotesCountLabel));
             _ = LoadNotesAsync();
         }
 
@@ -106,7 +112,7 @@ namespace DoItNow.ViewModels
 
             IsDirty = false;
             UpdateCounters();
-            StatusMessage = $"📝 {value.Title} · {value.Language}";
+            StatusMessage = Loc.F("📝 {0} · {1}", value.Title, Loc.T(value.Language));
         }
 
         partial void OnEditContentChanged(string value)
@@ -143,7 +149,7 @@ namespace DoItNow.ViewModels
             var snapshot = new CodeNote
             {
                 Id = note.Id,
-                Title = string.IsNullOrWhiteSpace(EditTitle) ? "Sin título" : EditTitle.Trim(),
+                Title = string.IsNullOrWhiteSpace(EditTitle) ? Loc.T("Sin título") : EditTitle.Trim(),
                 Content = EditContent ?? string.Empty,
                 Language = EditLanguage,
                 CreatedAt = note.CreatedAt
@@ -174,11 +180,11 @@ namespace DoItNow.ViewModels
                     SelectedNote = FilteredNotes[0];
 
                 if (Notes.Count == 0)
-                    StatusMessage = "No hay notas todavía. Crea la primera con «Nueva nota».";
+                    StatusMessage = Loc.T("No hay notas todavía. Crea la primera con «Nueva nota».");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudieron cargar las notas: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudieron cargar las notas: {0}", ex.Message);
             }
             finally
             {
@@ -207,13 +213,13 @@ namespace DoItNow.ViewModels
 
             if (Notes.Count == 0)
             {
-                EmptyListTitle = "Sin notas";
-                EmptyListSubtitle = "Crea una nota y pega tu código.";
+                EmptyListTitle = Loc.T("Sin notas");
+                EmptyListSubtitle = Loc.T("Crea una nota y pega tu código.");
             }
             else
             {
-                EmptyListTitle = "Sin resultados";
-                EmptyListSubtitle = "Prueba con otro término de búsqueda.";
+                EmptyListTitle = Loc.T("Sin resultados");
+                EmptyListSubtitle = Loc.T("Prueba con otro término de búsqueda.");
             }
         }
 
@@ -235,12 +241,12 @@ namespace DoItNow.ViewModels
             IsNewNote = true;
             HasSelection = true;
 
-            EditTitle = "Nueva nota";
+            EditTitle = Loc.T("Nueva nota");
             EditContent = string.Empty;
             EditLanguage = "C#";
             IsDirty = false;
             UpdateCounters();
-            StatusMessage = "Nueva nota. Pega tu código o texto y guarda.";
+            StatusMessage = Loc.T("Nueva nota. Pega tu código o texto y guarda.");
         }
 
         [RelayCommand]
@@ -254,7 +260,7 @@ namespace DoItNow.ViewModels
                 var note = new CodeNote
                 {
                     Id = IsNewNote ? 0 : SelectedNote?.Id ?? _activeNote?.Id ?? 0,
-                    Title = string.IsNullOrWhiteSpace(EditTitle) ? "Sin título" : EditTitle.Trim(),
+                    Title = string.IsNullOrWhiteSpace(EditTitle) ? Loc.T("Sin título") : EditTitle.Trim(),
                     Content = EditContent ?? string.Empty,
                     Language = EditLanguage,
                     CreatedAt = SelectedNote?.CreatedAt ?? _activeNote?.CreatedAt ?? DateTime.Now
@@ -275,12 +281,13 @@ namespace DoItNow.ViewModels
                     SelectedNote = saved;
 
                 IsDirty = false;
-                StatusMessage = $"✓ Nota guardada · {note.Language} · {note.Content.Length} caracteres.";
-                ToastService.Success("Nota guardada", "Notas de código");
+                StatusMessage = Loc.F(
+                    "✓ Nota guardada · {0} · {1} caracteres.", Loc.T(note.Language), note.Content.Length);
+                ToastService.Success(Loc.T("Nota guardada"), Loc.T("Notas de código"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo guardar la nota: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo guardar la nota: {0}", ex.Message);
             }
             finally
             {
@@ -294,8 +301,8 @@ namespace DoItNow.ViewModels
             if (SelectedNote == null) return;
 
             if (!DialogService.Confirm(
-                    "Eliminar nota",
-                    $"¿Eliminar '{SelectedNote.Title}'? Esta acción no se puede deshacer."))
+                    Loc.T("Eliminar nota"),
+                    Loc.F("¿Eliminar '{0}'? Esta acción no se puede deshacer.", SelectedNote.Title)))
                 return;
 
             try
@@ -312,12 +319,12 @@ namespace DoItNow.ViewModels
                 UpdateCounters();
 
                 await LoadNotesAsync();
-                StatusMessage = "🗑 Nota eliminada.";
-                ToastService.Info("Nota eliminada", "Notas de código");
+                StatusMessage = Loc.T("🗑 Nota eliminada.");
+                ToastService.Info(Loc.T("Nota eliminada"), Loc.T("Notas de código"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo eliminar la nota: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo eliminar la nota: {0}", ex.Message);
             }
         }
 
@@ -330,7 +337,7 @@ namespace DoItNow.ViewModels
             {
                 var copy = new CodeNote
                 {
-                    Title = $"{SelectedNote.Title} (copia)",
+                    Title = Loc.F("{0} (copia)", SelectedNote.Title),
                     Content = EditContent,
                     Language = EditLanguage
                 };
@@ -342,12 +349,12 @@ namespace DoItNow.ViewModels
                 if (saved != null)
                     SelectedNote = saved;
 
-                StatusMessage = "📄 Nota duplicada.";
-                ToastService.Success("Nota duplicada", "Notas de código");
+                StatusMessage = Loc.T("📄 Nota duplicada.");
+                ToastService.Success(Loc.T("Nota duplicada"), Loc.T("Notas de código"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo duplicar: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo duplicar: {0}", ex.Message);
             }
         }
 
@@ -359,12 +366,12 @@ namespace DoItNow.ViewModels
             try
             {
                 Clipboard.SetText(EditContent);
-                StatusMessage = "📋 Contenido copiado al portapapeles.";
-                ToastService.Success("Código copiado", "Portapapeles");
+                StatusMessage = Loc.T("📋 Contenido copiado al portapapeles.");
+                ToastService.Success(Loc.T("Código copiado"), Loc.T("Portapapeles"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ No se pudo copiar: {ex.Message}";
+                StatusMessage = Loc.F("⚠️ No se pudo copiar: {0}", ex.Message);
             }
         }
 
@@ -391,8 +398,9 @@ namespace DoItNow.ViewModels
 
             var dialog = new SaveFileDialog
             {
-                Title = "Exportar nota",
-                Filter = $"Archivo {EditLanguage} (*{extension})|*{extension}|Todos los archivos (*.*)|*.*",
+                Title = Loc.T("Exportar nota"),
+                Filter = Loc.F(
+                    "Archivo {0} (*{1})|*{1}|Todos los archivos (*.*)|*.*", Loc.T(EditLanguage), extension),
                 FileName = $"{safeTitle}{extension}",
                 DefaultExt = extension
             };
@@ -402,13 +410,23 @@ namespace DoItNow.ViewModels
             try
             {
                 File.WriteAllText(dialog.FileName, EditContent ?? string.Empty, new UTF8Encoding(false));
-                StatusMessage = $"✓ Nota exportada a {Path.GetFileName(dialog.FileName)}.";
-                ToastService.Success("Nota exportada", "Archivo");
+                StatusMessage = Loc.F("✓ Nota exportada a {0}.", Path.GetFileName(dialog.FileName));
+                ToastService.Success(Loc.T("Nota exportada"), Loc.T("Archivo"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo exportar: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo exportar: {0}", ex.Message);
             }
+        }
+
+        /// <summary>Reaplica etiquetas calculadas tras cambiar de idioma.</summary>
+        public void RefreshLocalization()
+        {
+            OnPropertyChanged(nameof(DirtyLabel));
+            OnPropertyChanged(nameof(SaveButtonText));
+            OnPropertyChanged(nameof(EditorStatus));
+            OnPropertyChanged(nameof(NotesCountLabel));
+            ApplyFilter();
         }
     }
 }

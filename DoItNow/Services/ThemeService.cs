@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using DoItNow.Localization;
 using FontAwesome.Sharp;
 
 namespace DoItNow.Services
@@ -10,7 +12,7 @@ namespace DoItNow.Services
     /// Describe un tema disponible: su identificador estable, el nombre visible,
     /// el diccionario de recursos y los colores de muestra para el selector.
     /// </summary>
-    public sealed class ThemeInfo
+    public sealed class ThemeInfo : INotifyPropertyChanged
     {
         public ThemeInfo(
             string id,
@@ -36,6 +38,15 @@ namespace DoItNow.Services
 
         public string Id { get; }
         public string DisplayName { get; }
+
+        /// <summary>Nombre del tema en el idioma activo; el valor guardado no cambia.</summary>
+        public string LocalizedDisplayName => Loc.T(DisplayName);
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        internal void RefreshLocalization()
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(LocalizedDisplayName)));
+
         public string Source { get; }
         public bool IsDark { get; }
         public IconChar Icon { get; }
@@ -118,6 +129,13 @@ namespace DoItNow.Services
                 Aliases = new[] { "Contrast", "HighContrast", "High Contrast", "Contraste", "Alto contraste" }
             }
         };
+
+        /// <summary>Reevalúa los nombres visibles de los temas tras cambiar de idioma.</summary>
+        public static void RefreshLocalization()
+        {
+            foreach (var theme in Themes)
+                theme.RefreshLocalization();
+        }
 
         /// <summary>Tema activo en este momento.</summary>
         public static ThemeInfo Current { get; private set; } = Themes[0];

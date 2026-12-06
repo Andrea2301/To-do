@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using System;
@@ -47,12 +48,12 @@ namespace DoItNow.ViewModels
         public IReadOnlyList<ThemeInfo> AvailableThemes => ThemeService.Themes;
 
         /// <summary>Perfil activo, mostrado en el avatar del header.</summary>
-        public string ProfileName => AppSession.CurrentProfile?.DisplayName ?? "Invitado";
+        public string ProfileName => AppSession.CurrentProfile?.DisplayName ?? Loc.T("Invitado");
 
         public string ProfileInitial => AppSession.CurrentProfile?.Initial ?? "?";
 
         public string ProfileAccessLabel =>
-            AppSession.CurrentProfile?.AccessLabel ?? "Sin sesión";
+            AppSession.CurrentProfile?.AccessLabel ?? Loc.T("Sin sesión");
 
         private readonly DispatcherTimer _clockTimer;
         private bool _syncingTheme;
@@ -106,19 +107,23 @@ namespace DoItNow.ViewModels
 
             // Inicializar reloj
             CurrentTime = DateTime.Now.ToString("HH:mm");
-            CurrentDate = DateTime.Now.ToString("dddd, dd MMM", new CultureInfo("es-ES"));
+            CurrentDate = DateTime.Now.ToString("dddd, dd MMM", CultureInfo.CurrentCulture);
 
             _clockTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
             _clockTimer.Tick += (_, _) =>
             {
                 CurrentTime = DateTime.Now.ToString("HH:mm");
-                CurrentDate = DateTime.Now.ToString("dddd, dd MMM", new CultureInfo("es-ES"));
+                CurrentDate = DateTime.Now.ToString("dddd, dd MMM", CultureInfo.CurrentCulture);
             };
             _clockTimer.Start();
 
             // El tema ya se resolvió en App.OnStartup (CLI > base de datos > appsettings).
             SelectedTheme = ThemeService.Current;
             ThemeService.ThemeChanged += OnThemeServiceChanged;
+
+            // Los textos calculados en el ViewModel (título de sección, fecha, perfil)
+            // se recalculan al cambiar de idioma desde Configuración.
+            LocalizationService.Instance.LanguageChanged += OnLanguageChanged;
 
             // Navegación inicial para demos/capturas: --section=dashboard|tasks|chat|doctools|settings
             // ("calendar" se sigue aceptando como alias de Dashboard).
@@ -168,11 +173,11 @@ namespace DoItNow.ViewModels
             _ = _settingsService.SetSettingAsync(
                 SettingsService.KeyTheme,
                 value.Id,
-                "Tema de la aplicación");
+                Loc.T("Tema de la aplicación"));
 
             ToastService.Info(
-                $"Tema {value.DisplayName} activado",
-                "Tema actualizado");
+                Loc.F("Tema {0} activado", value.DisplayName),
+                Loc.T("Tema actualizado"));
         }
 
         #region Persistencia de navegación
@@ -224,7 +229,7 @@ namespace DoItNow.ViewModels
             _ = _settingsService.SetSettingAsync(
                 SettingsService.KeyLastSection,
                 value,
-                "Última sección abierta");
+                Loc.T("Última sección abierta"));
         }
 
         #endregion
@@ -232,7 +237,7 @@ namespace DoItNow.ViewModels
         private void UpdateFormattedSelectedDate()
         {
             FormattedSelectedDate = Calendar.SelectedDate
-                .ToString("dd MMMM yyyy", new CultureInfo("es-ES"));
+                .ToString("dd MMMM yyyy", CultureInfo.CurrentCulture);
         }
 
         private void RebuildWeekDays()
@@ -350,7 +355,7 @@ namespace DoItNow.ViewModels
         {
             CurrentView = Dashboard;
             ActiveSection = "Dashboard";
-            CurrentSectionTitle = "🏠  Dashboard";
+            RefreshSectionTitle();
             Tasks.SelectedDateFilter = Calendar.SelectedDate;
             _ = Dashboard.LoadStatsAsync();
             _ = Tasks.RefreshAsync();
@@ -361,7 +366,7 @@ namespace DoItNow.ViewModels
         {
             CurrentView = Tasks;
             ActiveSection = "Tasks";
-            CurrentSectionTitle = "✅  Mis tareas";
+            RefreshSectionTitle();
             Tasks.SelectedDateFilter = null; // En Mis Tareas se ve todo el backlog
             _ = Tasks.RefreshAsync();
         }
@@ -371,7 +376,7 @@ namespace DoItNow.ViewModels
         {
             CurrentView = Notes;
             ActiveSection = "Notes";
-            CurrentSectionTitle = "📝  Notas de código";
+            RefreshSectionTitle();
         }
 
         [RelayCommand]
@@ -379,7 +384,7 @@ namespace DoItNow.ViewModels
         {
             CurrentView = Vault;
             ActiveSection = "Vault";
-            CurrentSectionTitle = "🔐  Bóveda de claves";
+            RefreshSectionTitle();
         }
 
         /// <summary>Cambia entre los dos modos del workspace de IA.</summary>
@@ -402,7 +407,7 @@ namespace DoItNow.ViewModels
 
             CurrentView = AiMode == "Docs" ? DocTools : AiChat;
             ActiveSection = "Ai";
-            CurrentSectionTitle = "🤖  Asistente IA";
+            RefreshSectionTitle();
 
             if (AiMode == "Chat")
                 _ = AiChat.CheckOllamaStatusAsync();
@@ -413,20 +418,52 @@ namespace DoItNow.ViewModels
         {
             CurrentView = Settings;
             ActiveSection = "Settings";
-            CurrentSectionTitle = "⚙️  Configuración";
+            RefreshSectionTitle();
             _ = Settings.LoadSettingsAsync();
+        }
+
+        /// <summary>Título de la sección activa en el idioma actual.</summary>
+        private void RefreshSectionTitle()
+        {
+            CurrentSectionTitle = ActiveSection switch
+            {
+                "Tasks" => Loc.T("✅  Mis tareas"),
+                "Notes" => Loc.T("📝  Notas de código"),
+                "Vault" => Loc.T("🔐  Bóveda de claves"),
+                "Ai" => Loc.T("🤖  Asistente IA"),
+                "Settings" => Loc.T("⚙️  Configuración"),
+                _ => Loc.T("🏠  Dashboard")
+            };
+        }
+
+        private void OnLanguageChanged(object? sender, EventArgs e)
+        {
+            UpdateFormattedSelectedDate();
+            RebuildWeekDays();
+            RefreshSectionTitle();
+            ThemeService.RefreshLocalization();
+            OnPropertyChanged(nameof(ProfileName));
+            OnPropertyChanged(nameof(ProfileAccessLabel));
+
+            Dashboard.RefreshLocalization();
+            Tasks.RefreshLocalization();
+            Notes.RefreshLocalization();
+            Vault.RefreshLocalization();
+            AiChat.RefreshLocalization();
+            DocTools.RefreshLocalization();
         }
 
         #region Ciclo de vida
 
         /// <summary>
-        /// Detiene el reloj y libera la suscripción al tema al cerrar la sesión.
+        /// Detiene el reloj y libera las suscripciones al cerrar la sesión.
         /// Evita que el ViewModel del perfil anterior siga vivo tras el logout.
         /// </summary>
         public void Dispose()
         {
             _clockTimer.Stop();
             ThemeService.ThemeChanged -= OnThemeServiceChanged;
+            LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
         }
 
         #endregion

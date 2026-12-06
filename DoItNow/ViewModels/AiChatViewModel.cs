@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using System;
@@ -20,7 +21,7 @@ namespace DoItNow.ViewModels
 
         [ObservableProperty] private string _inputMessage = string.Empty;
         [ObservableProperty] private bool _isGenerating;
-        [ObservableProperty] private string _statusText = "Comprobando conexión con Ollama...";
+        [ObservableProperty] private string _statusText = Loc.T("Comprobando conexión con Ollama...");
         [ObservableProperty] private bool _isOllamaOnline;
         [ObservableProperty] private string _selectedModel = "llama3.2";
 
@@ -57,7 +58,7 @@ namespace DoItNow.ViewModels
                 Messages.Add(new ChatMessage
                 {
                     Role = "assistant",
-                    Content = "¡Hola! Soy tu asistente de productividad con Ollama. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?",
+                    Content = Loc.T("¡Hola! Soy tu asistente de productividad con Ollama. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?"),
                     Timestamp = DateTime.Now
                 });
             }
@@ -106,7 +107,7 @@ namespace DoItNow.ViewModels
                 Messages.Add(new ChatMessage
                 {
                     Role = "assistant",
-                    Content = $"❌ Error al procesar: {ex.Message}",
+                    Content = Loc.F("❌ Error al procesar: {0}", ex.Message),
                     Timestamp = DateTime.Now
                 });
             }
@@ -127,7 +128,7 @@ namespace DoItNow.ViewModels
             Messages.Add(new ChatMessage
             {
                 Role = "assistant",
-                Content = "Chat reiniciado. ¿En qué te puedo ayudar hoy?",
+                Content = Loc.T("Chat reiniciado. ¿En qué te puedo ayudar hoy?"),
                 Timestamp = DateTime.Now
             });
         }
@@ -135,8 +136,11 @@ namespace DoItNow.ViewModels
         [RelayCommand]
         public void SendQuickPrompt(string prompt)
         {
-            InputMessage = prompt;
+            InputMessage = Loc.T(prompt);
             _ = SendMessageAsync();
         }
+
+        /// <summary>Refresca el badge de estado tras cambiar de idioma.</summary>
+        public void RefreshLocalization() => _ = CheckOllamaStatusAsync();
     }
 }

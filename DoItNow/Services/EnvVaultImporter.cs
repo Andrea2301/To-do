@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using System;
 using System.Collections.Generic;
@@ -41,7 +42,7 @@ namespace DoItNow.Services
                     Title = variable.Key,
                     EntryType = "Variable",
                     Secret = variable.Value,
-                    Notes = $"Importado desde {sourceName} el {now:yyyy-MM-dd}."
+                    Notes = Loc.F("Importado desde {0} el {1:yyyy-MM-dd}.", sourceName, now)
                 };
 
                 await vault.SaveEntryAsync(entry);

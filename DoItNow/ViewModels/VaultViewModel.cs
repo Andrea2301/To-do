@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using Microsoft.Win32;
@@ -58,11 +59,11 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private string _editSecret = string.Empty;
         [ObservableProperty] private string _editNotes = string.Empty;
 
-        [ObservableProperty] private string _statusMessage = "Cargando bóveda...";
+        [ObservableProperty] private string _statusMessage = Loc.T("Cargando bóveda...");
         [ObservableProperty] private string _unlockPassword = string.Empty;
         [ObservableProperty] private string _unlockError = string.Empty;
-        [ObservableProperty] private string _emptyListTitle = "Sin claves todavía";
-        [ObservableProperty] private string _emptyListSubtitle = "Crea tu primera entrada y se cifrará al guardarla.";
+        [ObservableProperty] private string _emptyListTitle = Loc.T("Sin claves todavía");
+        [ObservableProperty] private string _emptyListSubtitle = Loc.T("Crea tu primera entrada y se cifrará al guardarla.");
 
         public bool IsLocked => !IsUnlocked;
         public bool UsesWindowsProtection => HasMasterPassword == false;
@@ -74,16 +75,25 @@ namespace DoItNow.ViewModels
         public bool ShowListEmptyState => HasEntries && !HasFilteredEntries;
         public bool ShowOnboardingState => IsUnlocked && !HasEntries;
         public bool IsSecretConfigured => !string.IsNullOrEmpty(EditSecret);
-        public string MaskedSecret => string.IsNullOrEmpty(EditSecret) ? "Sin secreto" : "••••••••••••••••••••";
+        public string MaskedSecret => string.IsNullOrEmpty(EditSecret)
+            ? Loc.T("Sin secreto")
+            : "••••••••••••••••••••";
         public string SecurityStatusText => HasMasterPassword
-            ? (IsUnlocked ? "Desbloqueada · contraseña maestra" : "Bloqueada · contraseña maestra")
-            : "Protegida por Windows (DPAPI)";
-        public string SecurityBadge => HasMasterPassword ? "🔐 Contraseña maestra" : "🛡 DPAPI de Windows";
+            ? (IsUnlocked ? Loc.T("Desbloqueada · contraseña maestra") : Loc.T("Bloqueada · contraseña maestra"))
+            : Loc.T("Protegida por Windows (DPAPI)");
+        public string SecurityBadge => HasMasterPassword
+            ? Loc.T("🔐 Contraseña maestra")
+            : Loc.T("🛡 DPAPI de Windows");
+
+        public string EntriesCountLabel => Entries.Count == 1
+            ? Loc.F("{0} entrada", Entries.Count)
+            : Loc.F("{0} entradas", Entries.Count);
 
         public VaultViewModel(VaultService? vaultService = null)
         {
             _vaultService = vaultService ?? new VaultService();
             EditAttachments.CollectionChanged += (_, _) => HasAttachments = EditAttachments.Count > 0;
+            Entries.CollectionChanged += (_, _) => OnPropertyChanged(nameof(EntriesCountLabel));
             _ = InitializeAsync();
         }
 
@@ -98,17 +108,17 @@ namespace DoItNow.ViewModels
                 {
                     await LoadEntriesAsync();
                     StatusMessage = HasMasterPassword
-                        ? "✓ Bóveda desbloqueada. Tus claves están disponibles."
-                        : "✓ Bóveda protegida por Windows. Configura una contraseña maestra cuando quieras.";
+                        ? Loc.T("✓ Bóveda desbloqueada. Tus claves están disponibles.")
+                        : Loc.T("✓ Bóveda protegida por Windows. Configura una contraseña maestra cuando quieras.");
                 }
                 else
                 {
-                    StatusMessage = "Introduce tu contraseña maestra para desbloquear la bóveda.";
+                    StatusMessage = Loc.T("Introduce tu contraseña maestra para desbloquear la bóveda.");
                 }
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo inicializar la bóveda: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo inicializar la bóveda: {0}", ex.Message);
             }
         }
 
@@ -219,7 +229,7 @@ namespace DoItNow.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ {ex.Message}";
+                StatusMessage = Loc.F("⚠️ {0}", ex.Message);
             }
             finally
             {
@@ -249,13 +259,13 @@ namespace DoItNow.ViewModels
 
             if (Entries.Count == 0)
             {
-                EmptyListTitle = "Sin claves todavía";
-                EmptyListSubtitle = "Crea tu primera entrada y se cifrará al guardarla.";
+                EmptyListTitle = Loc.T("Sin claves todavía");
+                EmptyListSubtitle = Loc.T("Crea tu primera entrada y se cifrará al guardarla.");
             }
             else
             {
-                EmptyListTitle = "Sin resultados";
-                EmptyListSubtitle = "Prueba con otro término de búsqueda.";
+                EmptyListTitle = Loc.T("Sin resultados");
+                EmptyListSubtitle = Loc.T("Prueba con otro término de búsqueda.");
             }
         }
 
@@ -274,7 +284,7 @@ namespace DoItNow.ViewModels
 
             if (string.IsNullOrWhiteSpace(candidate))
             {
-                UnlockError = "Escribe la contraseña maestra.";
+                UnlockError = Loc.T("Escribe la contraseña maestra.");
                 return;
             }
 
@@ -284,16 +294,16 @@ namespace DoItNow.ViewModels
                 var ok = await _vaultService.UnlockAsync(candidate);
                 if (!ok)
                 {
-                    UnlockError = "Contraseña incorrecta. Inténtalo de nuevo.";
-                    StatusMessage = "⚠️ No se pudo desbloquear la bóveda.";
+                    UnlockError = Loc.T("Contraseña incorrecta. Inténtalo de nuevo.");
+                    StatusMessage = Loc.T("⚠️ No se pudo desbloquear la bóveda.");
                     return;
                 }
 
                 SyncSecurityState();
                 UnlockPassword = string.Empty;
                 await LoadEntriesAsync();
-                StatusMessage = "✓ Bóveda desbloqueada.";
-                ToastService.Success("Bóveda desbloqueada", "Seguridad");
+                StatusMessage = Loc.T("✓ Bóveda desbloqueada.");
+                ToastService.Success(Loc.T("Bóveda desbloqueada"), Loc.T("Seguridad"));
             }
             finally
             {
@@ -315,8 +325,8 @@ namespace DoItNow.ViewModels
             ClearEditor();
             IsSecretVisible = false;
             UnlockError = string.Empty;
-            StatusMessage = "🔒 Bóveda bloqueada.";
-            ToastService.Info("Bóveda bloqueada", "Seguridad");
+            StatusMessage = Loc.T("🔒 Bóveda bloqueada.");
+            ToastService.Info(Loc.T("Bóveda bloqueada"), Loc.T("Seguridad"));
         }
 
         [RelayCommand]
@@ -326,7 +336,7 @@ namespace DoItNow.ViewModels
             SelectedEntry = null;
             ClearEditor();
             IsSecretVisible = false;
-            StatusMessage = "Nueva entrada. Completa los campos y guarda.";
+            StatusMessage = Loc.T("Nueva entrada. Completa los campos y guarda.");
         }
 
         private void ClearEditor()
@@ -347,7 +357,7 @@ namespace DoItNow.ViewModels
 
             if (string.IsNullOrWhiteSpace(EditTitle))
             {
-                StatusMessage = "⚠️ El título es obligatorio.";
+                StatusMessage = Loc.T("⚠️ El título es obligatorio.");
                 return;
             }
 
@@ -355,7 +365,7 @@ namespace DoItNow.ViewModels
                 string.IsNullOrWhiteSpace(EditNotes) &&
                 EditAttachments.Count == 0)
             {
-                StatusMessage = "⚠️ Añade al menos el secreto, una nota o un archivo.";
+                StatusMessage = Loc.T("⚠️ Añade al menos el secreto, una nota o un archivo.");
                 return;
             }
 
@@ -389,12 +399,12 @@ namespace DoItNow.ViewModels
                 IsNewEntry = false;
                 SelectedEntry = saved;
 
-                StatusMessage = "✓ Entrada cifrada y guardada correctamente.";
-                ToastService.Success("Clave guardada", "Bóveda");
+                StatusMessage = Loc.T("✓ Entrada cifrada y guardada correctamente.");
+                ToastService.Success(Loc.T("Clave guardada"), Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo guardar: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo guardar: {0}", ex.Message);
             }
             finally
             {
@@ -408,8 +418,8 @@ namespace DoItNow.ViewModels
             if (SelectedEntry == null || !IsUnlocked) return;
 
             if (!DialogService.Confirm(
-                    "Eliminar entrada",
-                    $"¿Eliminar '{SelectedEntry.Title}' de la bóveda? Esta acción no se puede deshacer."))
+                    Loc.T("Eliminar entrada"),
+                    Loc.F("¿Eliminar '{0}' de la bóveda? Esta acción no se puede deshacer.", SelectedEntry.Title)))
                 return;
 
             try
@@ -419,12 +429,12 @@ namespace DoItNow.ViewModels
                 IsNewEntry = false;
                 ClearEditor();
                 await LoadEntriesAsync();
-                StatusMessage = "🗑 Entrada eliminada.";
-                ToastService.Info("Entrada eliminada", "Bóveda");
+                StatusMessage = Loc.T("🗑 Entrada eliminada.");
+                ToastService.Info(Loc.T("Entrada eliminada"), Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo eliminar: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo eliminar: {0}", ex.Message);
             }
         }
 
@@ -436,12 +446,12 @@ namespace DoItNow.ViewModels
             try
             {
                 Clipboard.SetText(EditSecret);
-                StatusMessage = "📋 Secreto copiado al portapapeles.";
-                ToastService.Success("Secreto copiado", "Portapapeles");
+                StatusMessage = Loc.T("📋 Secreto copiado al portapapeles.");
+                ToastService.Success(Loc.T("Secreto copiado"), Loc.T("Portapapeles"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ No se pudo copiar: {ex.Message}";
+                StatusMessage = Loc.F("⚠️ No se pudo copiar: {0}", ex.Message);
             }
         }
 
@@ -453,11 +463,11 @@ namespace DoItNow.ViewModels
             try
             {
                 Clipboard.SetText(EditUsername);
-                StatusMessage = "📋 Usuario copiado al portapapeles.";
+                StatusMessage = Loc.T("📋 Usuario copiado al portapapeles.");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ No se pudo copiar: {ex.Message}";
+                StatusMessage = Loc.F("⚠️ No se pudo copiar: {0}", ex.Message);
             }
         }
 
@@ -470,8 +480,8 @@ namespace DoItNow.ViewModels
             if (!IsUnlocked || HasMasterPassword) return;
 
             var password = DialogService.AskPassword(
-                "Configurar contraseña maestra",
-                "Una sola contraseña desbloqueará toda la bóveda. No se puede recuperar: guárdala en un lugar seguro.",
+                Loc.T("Configurar contraseña maestra"),
+                Loc.T("Una sola contraseña desbloqueará toda la bóveda. No se puede recuperar: guárdala en un lugar seguro."),
                 confirm: true,
                 requireMinLength: true);
 
@@ -481,12 +491,12 @@ namespace DoItNow.ViewModels
             {
                 await _vaultService.SetupMasterPasswordAsync(password);
                 SyncSecurityState();
-                StatusMessage = "🔐 Contraseña maestra configurada. La bóveda ya no depende solo de Windows.";
-                ToastService.Success("Contraseña maestra activada", "Seguridad");
+                StatusMessage = Loc.T("🔐 Contraseña maestra configurada. La bóveda ya no depende solo de Windows.");
+                ToastService.Success(Loc.T("Contraseña maestra activada"), Loc.T("Seguridad"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo configurar la contraseña: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo configurar la contraseña: {0}", ex.Message);
             }
         }
 
@@ -496,13 +506,13 @@ namespace DoItNow.ViewModels
             if (!IsUnlocked || !HasMasterPassword) return;
 
             var current = DialogService.AskPassword(
-                "Contraseña actual",
-                "Introduce tu contraseña maestra actual para cambiarla.");
+                Loc.T("Contraseña actual"),
+                Loc.T("Introduce tu contraseña maestra actual para cambiarla."));
             if (current == null) return;
 
             var next = DialogService.AskPassword(
-                "Nueva contraseña maestra",
-                "Elige una contraseña nueva. Se volverán a cifrar todas las entradas.",
+                Loc.T("Nueva contraseña maestra"),
+                Loc.T("Elige una contraseña nueva. Se volverán a cifrar todas las entradas."),
                 confirm: true,
                 requireMinLength: true);
             if (next == null) return;
@@ -512,18 +522,20 @@ namespace DoItNow.ViewModels
                 var ok = await _vaultService.ChangeMasterPasswordAsync(current, next);
                 if (!ok)
                 {
-                    StatusMessage = "⚠️ La contraseña actual es incorrecta.";
-                    DialogService.Error("Contraseña incorrecta", "La contraseña actual no coincide.");
+                    StatusMessage = Loc.T("⚠️ La contraseña actual es incorrecta.");
+                    DialogService.Error(
+                        Loc.T("Contraseña incorrecta"),
+                        Loc.T("La contraseña actual no coincide."));
                     return;
                 }
 
                 SyncSecurityState();
-                StatusMessage = "🔐 Contraseña maestra actualizada y entradas re-cifradas.";
-                ToastService.Success("Contraseña actualizada", "Seguridad");
+                StatusMessage = Loc.T("🔐 Contraseña maestra actualizada y entradas re-cifradas.");
+                ToastService.Success(Loc.T("Contraseña actualizada"), Loc.T("Seguridad"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo cambiar la contraseña: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo cambiar la contraseña: {0}", ex.Message);
             }
         }
 
@@ -533,20 +545,20 @@ namespace DoItNow.ViewModels
             if (!IsUnlocked || !HasMasterPassword) return;
 
             if (!DialogService.Confirm(
-                    "Quitar contraseña maestra",
-                    "La bóveda volverá a protegerse solo con DPAPI de Windows. ¿Continuar?"))
+                    Loc.T("Quitar contraseña maestra"),
+                    Loc.T("La bóveda volverá a protegerse solo con DPAPI de Windows. ¿Continuar?")))
                 return;
 
             try
             {
                 await _vaultService.RemoveMasterPasswordAsync();
                 SyncSecurityState();
-                StatusMessage = "🛡 Contraseña eliminada. La bóveda usa DPAPI de Windows.";
-                ToastService.Info("Contraseña maestra eliminada", "Seguridad");
+                StatusMessage = Loc.T("🛡 Contraseña eliminada. La bóveda usa DPAPI de Windows.");
+                ToastService.Info(Loc.T("Contraseña maestra eliminada"), Loc.T("Seguridad"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo quitar la contraseña: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo quitar la contraseña: {0}", ex.Message);
             }
         }
 
@@ -557,8 +569,8 @@ namespace DoItNow.ViewModels
 
             var dialog = new SaveFileDialog
             {
-                Title = "Exportar bóveda cifrada",
-                Filter = "Bóveda DoItNow (*.ditvault)|*.ditvault|Todos los archivos (*.*)|*.*",
+                Title = Loc.T("Exportar bóveda cifrada"),
+                Filter = Loc.T("Bóveda DoItNow (*.ditvault)|*.ditvault|Todos los archivos (*.*)|*.*"),
                 FileName = $"doitnow-vault-{DateTime.Now:yyyyMMdd}.ditvault",
                 DefaultExt = ".ditvault"
             };
@@ -566,8 +578,8 @@ namespace DoItNow.ViewModels
             if (dialog.ShowDialog() != true) return;
 
             var password = DialogService.AskPassword(
-                "Contraseña de exportación",
-                "El archivo se cifrará con esta contraseña. La necesitarás para importarlo en otro equipo.",
+                Loc.T("Contraseña de exportación"),
+                Loc.T("El archivo se cifrará con esta contraseña. La necesitarás para importarlo en otro equipo."),
                 confirm: true,
                 requireMinLength: true);
             if (password == null) return;
@@ -575,12 +587,12 @@ namespace DoItNow.ViewModels
             try
             {
                 await _vaultService.ExportAsync(dialog.FileName, password);
-                StatusMessage = $"✓ Bóveda exportada a {Path.GetFileName(dialog.FileName)}.";
-                ToastService.Success("Exportación cifrada creada", "Bóveda");
+                StatusMessage = Loc.F("✓ Bóveda exportada a {0}.", Path.GetFileName(dialog.FileName));
+                ToastService.Success(Loc.T("Exportación cifrada creada"), Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo exportar: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo exportar: {0}", ex.Message);
             }
         }
 
@@ -591,28 +603,30 @@ namespace DoItNow.ViewModels
 
             var dialog = new OpenFileDialog
             {
-                Title = "Importar bóveda cifrada",
-                Filter = "Bóveda DoItNow (*.ditvault)|*.ditvault|Todos los archivos (*.*)|*.*"
+                Title = Loc.T("Importar bóveda cifrada"),
+                Filter = Loc.T("Bóveda DoItNow (*.ditvault)|*.ditvault|Todos los archivos (*.*)|*.*")
             };
 
             if (dialog.ShowDialog() != true) return;
 
             var password = DialogService.AskPassword(
-                "Contraseña de importación",
-                "Introduce la contraseña con la que se cifró el archivo.");
+                Loc.T("Contraseña de importación"),
+                Loc.T("Introduce la contraseña con la que se cifró el archivo."));
             if (password == null) return;
 
             try
             {
                 var imported = await _vaultService.ImportAsync(dialog.FileName, password);
                 await LoadEntriesAsync();
-                StatusMessage = $"✓ {imported} entradas importadas y re-cifradas con esta bóveda.";
-                ToastService.Success($"{imported} entradas importadas", "Bóveda");
+                StatusMessage = Loc.F("✓ {0} entradas importadas y re-cifradas con esta bóveda.", imported);
+                ToastService.Success(
+                    Loc.F("{0} entradas importadas", imported),
+                    Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo importar: {ex.Message}";
-                DialogService.Error("Importación fallida", ex.Message);
+                StatusMessage = Loc.F("❌ No se pudo importar: {0}", ex.Message);
+                DialogService.Error(Loc.T("Importación fallida"), ex.Message);
             }
         }
 
@@ -625,8 +639,8 @@ namespace DoItNow.ViewModels
 
             var dialog = new OpenFileDialog
             {
-                Title = "Adjuntar archivo a la bóveda",
-                Filter = "Todos los archivos (*.*)|*.*",
+                Title = Loc.T("Adjuntar archivo a la bóveda"),
+                Filter = Loc.T("Todos los archivos (*.*)|*.*"),
                 CheckFileExists = true
             };
 
@@ -639,9 +653,10 @@ namespace DoItNow.ViewModels
 
                 if (info.Length > VaultService.MaxAttachmentBytes)
                 {
-                    StatusMessage = $"⚠️ El archivo supera el límite de {limitMb} MB.";
-                    DialogService.Error("Archivo demasiado grande",
-                        $"El límite por archivo es de {limitMb} MB.");
+                    StatusMessage = Loc.F("⚠️ El archivo supera el límite de {0} MB.", limitMb);
+                    DialogService.Error(
+                        Loc.T("Archivo demasiado grande"),
+                        Loc.F("El límite por archivo es de {0} MB.", limitMb));
                     return;
                 }
 
@@ -660,7 +675,7 @@ namespace DoItNow.ViewModels
 
                     _pendingAttachments.Add(new PendingAttachment(preview.FileName, contentType, content, preview));
                     EditAttachments.Add(preview);
-                    StatusMessage = $"📎 '{info.Name}' listo. Se cifrará al guardar la clave.";
+                    StatusMessage = Loc.F("📎 '{0}' listo. Se cifrará al guardar la clave.", info.Name);
                 }
                 else
                 {
@@ -669,13 +684,13 @@ namespace DoItNow.ViewModels
 
                     SelectedEntry.Attachments.Add(added);
                     EditAttachments.Add(added);
-                    StatusMessage = $"📎 '{added.FileName}' cifrado y adjuntado.";
-                    ToastService.Success("Archivo cifrado y adjuntado", "Bóveda");
+                    StatusMessage = Loc.F("📎 '{0}' cifrado y adjuntado.", added.FileName);
+                    ToastService.Success(Loc.T("Archivo cifrado y adjuntado"), Loc.T("Bóveda"));
                 }
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo adjuntar el archivo: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo adjuntar el archivo: {0}", ex.Message);
             }
         }
 
@@ -701,21 +716,21 @@ namespace DoItNow.ViewModels
 
                 var dialog = new SaveFileDialog
                 {
-                    Title = "Guardar archivo descifrado",
+                    Title = Loc.T("Guardar archivo descifrado"),
                     FileName = attachment.FileName,
-                    Filter = "Todos los archivos (*.*)|*.*"
+                    Filter = Loc.T("Todos los archivos (*.*)|*.*")
                 };
 
                 if (dialog.ShowDialog() != true) return;
 
                 await File.WriteAllBytesAsync(dialog.FileName, content);
-                StatusMessage = $"✓ Archivo guardado en {Path.GetFileName(dialog.FileName)}.";
-                ToastService.Success("Archivo descifrado guardado", "Bóveda");
+                StatusMessage = Loc.F("✓ Archivo guardado en {0}.", Path.GetFileName(dialog.FileName));
+                ToastService.Success(Loc.T("Archivo descifrado guardado"), Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo guardar el archivo: {ex.Message}";
-                DialogService.Error("No se pudo guardar", ex.Message);
+                StatusMessage = Loc.F("❌ No se pudo guardar el archivo: {0}", ex.Message);
+                DialogService.Error(Loc.T("No se pudo guardar"), ex.Message);
             }
         }
 
@@ -732,8 +747,9 @@ namespace DoItNow.ViewModels
                 return;
             }
 
-            if (!DialogService.Confirm("Eliminar archivo",
-                    $"¿Eliminar '{attachment.FileName}' de la bóveda? Esta acción no se puede deshacer."))
+            if (!DialogService.Confirm(
+                    Loc.T("Eliminar archivo"),
+                    Loc.F("¿Eliminar '{0}' de la bóveda? Esta acción no se puede deshacer.", attachment.FileName)))
                 return;
 
             try
@@ -741,11 +757,11 @@ namespace DoItNow.ViewModels
                 await _vaultService.DeleteAttachmentAsync(attachment.Id);
                 EditAttachments.Remove(attachment);
                 SelectedEntry?.Attachments.Remove(attachment);
-                StatusMessage = "🗑 Archivo adjunto eliminado.";
+                StatusMessage = Loc.T("🗑 Archivo adjunto eliminado.");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo eliminar el archivo: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudo eliminar el archivo: {0}", ex.Message);
             }
         }
 
@@ -758,8 +774,8 @@ namespace DoItNow.ViewModels
 
             var dialog = new OpenFileDialog
             {
-                Title = "Importar credenciales de AWS",
-                Filter = "Credenciales de AWS (*.csv;*.ini;*credentials)|*.csv;*.ini;*credentials|Todos los archivos (*.*)|*.*",
+                Title = Loc.T("Importar credenciales de AWS"),
+                Filter = Loc.T("Credenciales de AWS (*.csv;*.ini;*credentials)|*.csv;*.ini;*credentials|Todos los archivos (*.*)|*.*"),
                 CheckFileExists = true
             };
 
@@ -774,9 +790,10 @@ namespace DoItNow.ViewModels
 
                 if (credentials.Count == 0)
                 {
-                    StatusMessage = "⚠️ No se encontraron credenciales válidas en el archivo.";
-                    DialogService.Error("Sin credenciales",
-                        "El archivo no parece un CSV de claves de IAM ni un archivo credentials de AWS.");
+                    StatusMessage = Loc.T("⚠️ No se encontraron credenciales válidas en el archivo.");
+                    DialogService.Error(
+                        Loc.T("Sin credenciales"),
+                        Loc.T("El archivo no parece un CSV de claves de IAM ni un archivo credentials de AWS."));
                     return;
                 }
 
@@ -827,15 +844,17 @@ namespace DoItNow.ViewModels
                 SelectedEntry = first == null ? null : Entries.FirstOrDefault(e => e.Id == first.Id);
 
                 StatusMessage = attached
-                    ? $"✓ {credentials.Count} clave(s) de AWS importadas y archivo original adjuntado."
-                    : $"✓ {credentials.Count} clave(s) de AWS importadas.";
+                    ? Loc.F("✓ {0} clave(s) de AWS importadas y archivo original adjuntado.", credentials.Count)
+                    : Loc.F("✓ {0} clave(s) de AWS importadas.", credentials.Count);
 
-                ToastService.Success($"{credentials.Count} clave(s) de AWS importadas", "Bóveda");
+                ToastService.Success(
+                    Loc.F("{0} clave(s) de AWS importadas", credentials.Count),
+                    Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo importar AWS: {ex.Message}";
-                DialogService.Error("Importación de AWS fallida", ex.Message);
+                StatusMessage = Loc.F("❌ No se pudo importar AWS: {0}", ex.Message);
+                DialogService.Error(Loc.T("Importación de AWS fallida"), ex.Message);
             }
             finally
             {
@@ -868,12 +887,12 @@ namespace DoItNow.ViewModels
                 if (DialogService.ShowBackups(_vaultService))
                 {
                     await LoadEntriesAsync();
-                    StatusMessage = "✓ Bóveda actualizada desde un respaldo.";
+                    StatusMessage = Loc.T("✓ Bóveda actualizada desde un respaldo.");
                 }
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudieron abrir los respaldos: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudieron abrir los respaldos: {0}", ex.Message);
             }
         }
 
@@ -885,8 +904,8 @@ namespace DoItNow.ViewModels
 
             var dialog = new OpenFileDialog
             {
-                Title = "Importar variables de entorno",
-                Filter = "Archivos .env (*.env;*.env.*)|*.env;*.env.*|Todos los archivos (*.*)|*.*",
+                Title = Loc.T("Importar variables de entorno"),
+                Filter = Loc.T("Archivos .env (*.env;*.env.*)|*.env;*.env.*|Todos los archivos (*.*)|*.*"),
                 CheckFileExists = true
             };
 
@@ -901,25 +920,27 @@ namespace DoItNow.ViewModels
 
                 if (variables.Count == 0)
                 {
-                    StatusMessage = "⚠️ No se encontraron variables válidas en el archivo.";
-                    DialogService.Error("Sin variables",
-                        "El archivo no contiene líneas con el formato CLAVE=valor.");
+                    StatusMessage = Loc.T("⚠️ No se encontraron variables válidas en el archivo.");
+                    DialogService.Error(
+                        Loc.T("Sin variables"),
+                        Loc.T("El archivo no contiene líneas con el formato CLAVE=valor."));
                     return;
                 }
 
                 var fileName = Path.GetFileName(dialog.FileName);
                 var preview = string.Join(", ", variables.Take(6).Select(v => v.Key));
                 if (variables.Count > 6)
-                    preview += $" y {variables.Count - 6} más";
+                    preview += Loc.F(" y {0} más", variables.Count - 6);
 
                 var confirmed = DialogService.Confirm(
-                    "Importar variables de entorno",
-                    $"Se encontraron {variables.Count} variable(s) en {fileName}:\n\n{preview}\n\n" +
-                    "Se guardarán cifradas en la bóveda. Las entradas con el mismo nombre se actualizan.");
+                    Loc.T("Importar variables de entorno"),
+                    Loc.F(
+                        "Se encontraron {0} variable(s) en {1}:\n\n{2}\n\nSe guardarán cifradas en la bóveda. Las entradas con el mismo nombre se actualizan.",
+                        variables.Count, fileName, preview));
 
                 if (!confirmed)
                 {
-                    StatusMessage = "Importación cancelada.";
+                    StatusMessage = Loc.T("Importación cancelada.");
                     return;
                 }
 
@@ -951,19 +972,21 @@ namespace DoItNow.ViewModels
                 SelectedEntry = first == null ? null : Entries.FirstOrDefault(e => e.Id == first.Id);
 
                 var summary = import.Updated > 0
-                    ? $"{import.Created} nueva(s), {import.Updated} actualizada(s)"
-                    : $"{import.Created} nueva(s)";
+                    ? Loc.F("{0} nueva(s), {1} actualizada(s)", import.Created, import.Updated)
+                    : Loc.F("{0} nueva(s)", import.Created);
 
                 StatusMessage = attached
-                    ? $"✓ {summary} desde .env y archivo original adjuntado."
-                    : $"✓ {summary} desde .env.";
+                    ? Loc.F("✓ {0} desde .env y archivo original adjuntado.", summary)
+                    : Loc.F("✓ {0} desde .env.", summary);
 
-                ToastService.Success($"{variables.Count} variable(s) importadas", "Bóveda");
+                ToastService.Success(
+                    Loc.F("{0} variable(s) importadas", variables.Count),
+                    Loc.T("Bóveda"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudo importar el archivo .env: {ex.Message}";
-                DialogService.Error("Importación .env fallida", ex.Message);
+                StatusMessage = Loc.F("❌ No se pudo importar el archivo .env: {0}", ex.Message);
+                DialogService.Error(Loc.T("Importación .env fallida"), ex.Message);
             }
             finally
             {
@@ -984,5 +1007,15 @@ namespace DoItNow.ViewModels
                 ".pdf" => "application/pdf",
                 _ => "application/octet-stream"
             };
+
+        /// <summary>Reaplica etiquetas calculadas tras cambiar de idioma.</summary>
+        public void RefreshLocalization()
+        {
+            OnPropertyChanged(nameof(SecurityStatusText));
+            OnPropertyChanged(nameof(SecurityBadge));
+            OnPropertyChanged(nameof(MaskedSecret));
+            OnPropertyChanged(nameof(EntriesCountLabel));
+            ApplyFilter();
+        }
     }
 }

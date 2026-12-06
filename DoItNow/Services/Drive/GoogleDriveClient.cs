@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services.Backup;
 using System;
@@ -76,7 +77,7 @@ namespace DoItNow.Services.Drive
             string fileName, byte[] content, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(fileName))
-                throw new ArgumentException("El nombre del respaldo es obligatorio.", nameof(fileName));
+                throw new ArgumentException(Loc.T("El nombre del respaldo es obligatorio."), nameof(fileName));
 
             // Carga reanudable: el multipart simple de Drive está limitado a 5 MB y un vault
             // con adjuntos puede superarlo con facilidad.
@@ -106,7 +107,7 @@ namespace DoItNow.Services.Drive
 
             if (sessionUri == null)
                 throw new InvalidOperationException(
-                    "Google Drive no devolvió la URL de carga del respaldo.");
+                    Loc.T("Google Drive no devolvió la URL de carga del respaldo."));
 
             using var uploadContent = new ByteArrayContent(content);
             uploadContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
@@ -132,7 +133,7 @@ namespace DoItNow.Services.Drive
             string fileId, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(fileId))
-                throw new ArgumentException("Falta el identificador del respaldo.", nameof(fileId));
+                throw new ArgumentException(Loc.T("Falta el identificador del respaldo."), nameof(fileId));
 
             var url = $"{ApiBase}/files/{Uri.EscapeDataString(fileId)}?alt=media";
             using var response = await SendAsync(HttpMethod.Get, url, cancellationToken);
@@ -142,7 +143,7 @@ namespace DoItNow.Services.Drive
         public async Task DeleteAsync(string fileId, CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(fileId))
-                throw new ArgumentException("Falta el identificador del respaldo.", nameof(fileId));
+                throw new ArgumentException(Loc.T("Falta el identificador del respaldo."), nameof(fileId));
 
             var url = $"{ApiBase}/files/{Uri.EscapeDataString(fileId)}";
             using var response = await SendAsync(HttpMethod.Delete, url, cancellationToken);
@@ -188,7 +189,7 @@ namespace DoItNow.Services.Drive
             }
 
             throw new InvalidOperationException(
-                "Google Drive rechazó la petición incluso después de renovar el token.");
+                Loc.T("Google Drive rechazó la petición incluso después de renovar el token."));
         }
 
         private static string DescribeError(HttpStatusCode status, string body)
@@ -214,7 +215,7 @@ namespace DoItNow.Services.Drive
                 // Cuerpo no JSON: se usa el código HTTP.
             }
 
-            return $"Google Drive respondió {(int)status} ({status}).";
+            return Loc.F("Google Drive respondió {0} ({1}).", (int)status, status);
         }
 
         private static long ParseLong(JsonElement element, string property)

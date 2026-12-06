@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using Microsoft.Data.Sqlite;
 using System;
@@ -64,6 +65,17 @@ namespace DoItNow.Services
                     .FirstOrDefault();
         }
 
+        /// <summary>Idioma global de la interfaz. Se guarda aquí para que el login
+        /// (que ocurre antes de abrir la base de un perfil) ya salga traducido.</summary>
+        public string GetLanguage() => LoadStore().Language;
+
+        public void SetLanguage(string language)
+        {
+            var store = LoadStore();
+            store.Language = string.IsNullOrWhiteSpace(language) ? "es" : language.Trim();
+            SaveStore(store);
+        }
+
         public AppProfile? FindByName(string displayName) =>
             LoadStore().Profiles.FirstOrDefault(p =>
                 string.Equals(p.DisplayName, displayName?.Trim(), StringComparison.CurrentCultureIgnoreCase));
@@ -76,16 +88,16 @@ namespace DoItNow.Services
             var name = (displayName ?? string.Empty).Trim();
 
             if (name.Length < 2)
-                throw new ArgumentException("El nombre del perfil debe tener al menos 2 caracteres.");
+                throw new ArgumentException(Loc.T("El nombre del perfil debe tener al menos 2 caracteres."));
             if (name.Length > MaxDisplayNameLength)
-                throw new ArgumentException($"El nombre no puede superar {MaxDisplayNameLength} caracteres.");
+                throw new ArgumentException(Loc.F("El nombre no puede superar {0} caracteres.", MaxDisplayNameLength));
             if (!string.IsNullOrEmpty(password) && password.Length < MinPasswordLength)
-                throw new ArgumentException($"La contraseña debe tener al menos {MinPasswordLength} caracteres.");
+                throw new ArgumentException(Loc.F("La contraseña debe tener al menos {0} caracteres.", MinPasswordLength));
 
             var store = LoadStore();
             if (store.Profiles.Any(p =>
                     string.Equals(p.DisplayName, name, StringComparison.CurrentCultureIgnoreCase)))
-                throw new InvalidOperationException("Ya existe un perfil con ese nombre.");
+                throw new InvalidOperationException(Loc.T("Ya existe un perfil con ese nombre."));
 
             var profile = new AppProfile
             {
@@ -132,11 +144,11 @@ namespace DoItNow.Services
         public void ChangePassword(AppProfile profile, string newPassword)
         {
             if (newPassword == null || newPassword.Length < MinPasswordLength)
-                throw new ArgumentException($"La contraseña debe tener al menos {MinPasswordLength} caracteres.");
+                throw new ArgumentException(Loc.F("La contraseña debe tener al menos {0} caracteres.", MinPasswordLength));
 
             var store = LoadStore();
             var target = store.Profiles.FirstOrDefault(p => p.Id == profile.Id)
-                ?? throw new InvalidOperationException("El perfil ya no existe.");
+                ?? throw new InvalidOperationException(Loc.T("El perfil ya no existe."));
 
             SetPassword(target, newPassword);
             SaveStore(store);
@@ -156,7 +168,7 @@ namespace DoItNow.Services
         {
             var store = LoadStore();
             var target = store.Profiles.FirstOrDefault(p => p.Id == profile.Id)
-                ?? throw new InvalidOperationException("El perfil ya no existe.");
+                ?? throw new InvalidOperationException(Loc.T("El perfil ya no existe."));
 
             target.PasswordSalt = null;
             target.PasswordVerifier = null;
@@ -303,6 +315,7 @@ namespace DoItNow.Services
         {
             public List<AppProfile> Profiles { get; set; } = new();
             public Guid? LastProfileId { get; set; }
+            public string Language { get; set; } = "es";
         }
     }
 }

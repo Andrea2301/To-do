@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using System;
 using System.Collections.Generic;
 using System.Net;
@@ -101,7 +102,7 @@ namespace DoItNow.Services.Drive
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(clientId))
-                throw new ArgumentException("Falta el Client ID de Google.", nameof(clientId));
+                throw new ArgumentException(Loc.T("Falta el Client ID de Google."), nameof(clientId));
 
             var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
@@ -127,7 +128,7 @@ namespace DoItNow.Services.Drive
                 catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
                 {
                     throw new TimeoutException(
-                        "La autorización no se completó en 3 minutos. Inténtalo de nuevo.");
+                        Loc.T("La autorización no se completó en 3 minutos. Inténtalo de nuevo."));
                 }
 
                 return await ExchangeCodeAsync(
@@ -258,7 +259,7 @@ namespace DoItNow.Services.Drive
                 // Respuesta no JSON: se usa el mensaje genérico.
             }
 
-            return (string.Empty, "Google rechazó la solicitud de autorización.");
+            return (string.Empty, Loc.T("Google rechazó la solicitud de autorización."));
         }
 
         private static async Task<string> WaitForCodeAsync(
@@ -302,14 +303,14 @@ namespace DoItNow.Services.Drive
                     throw new InvalidOperationException(
                         query.TryGetValue("error_description", out var description)
                             ? description
-                            : $"Google devolvió el error '{error}'.");
+                            : Loc.F("Google devolvió el error '{0}'.", error));
                 }
 
                 if (!query.TryGetValue("state", out var state) ||
                     !string.Equals(state, expectedState, StringComparison.Ordinal))
                 {
                     throw new InvalidOperationException(
-                        "El parámetro state no coincide; la autorización se canceló por seguridad.");
+                        Loc.T("El parámetro state no coincide; la autorización se canceló por seguridad."));
                 }
 
                 return code!;
@@ -398,20 +399,20 @@ namespace DoItNow.Services.Drive
                 .Replace('+', '-')
                 .Replace('/', '_');
 
-        private const string SuccessPage =
+        private static string SuccessPage =>
             "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\">" +
             "<title>DoItNow</title><body style=\"font-family:Segoe UI,sans-serif;" +
             "background:#20213A;color:#F5F6FF;display:flex;align-items:center;" +
             "justify-content:center;height:100vh;margin:0\">" +
-            "<div style=\"text-align:center\"><h2>Cuenta conectada</h2>" +
-            "<p>Ya puedes cerrar esta pestaña y volver a DoItNow.</p></div></body></html>";
+            "<div style=\"text-align:center\"><h2>" + Loc.T("Cuenta conectada") + "</h2>" +
+            "<p>" + Loc.T("Ya puedes cerrar esta pestaña y volver a DoItNow.") + "</p></div></body></html>";
 
-        private const string ErrorPage =
+        private static string ErrorPage =>
             "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\">" +
             "<title>DoItNow</title><body style=\"font-family:Segoe UI,sans-serif;" +
             "background:#20213A;color:#F5F6FF;display:flex;align-items:center;" +
             "justify-content:center;height:100vh;margin:0\">" +
-            "<div style=\"text-align:center\"><h2>No se pudo conectar</h2>" +
-            "<p>Vuelve a DoItNow e inténtalo de nuevo.</p></div></body></html>";
+            "<div style=\"text-align:center\"><h2>" + Loc.T("No se pudo conectar") + "</h2>" +
+            "<p>" + Loc.T("Vuelve a DoItNow e inténtalo de nuevo.") + "</p></div></body></html>";
     }
 }

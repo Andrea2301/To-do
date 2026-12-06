@@ -9,13 +9,11 @@ namespace DoItNow.Models
     /// </summary>
     public partial class WeekDayItem : ObservableObject
     {
-        private static readonly CultureInfo Spanish = new("es-ES");
-
         public DateTime Date { get; init; }
         public bool IsToday { get; init; }
 
-        public string DayNumber => Date.ToString("dd", Spanish);
-        public string DayName => Date.ToString("ddd", Spanish).TrimEnd('.').ToUpperInvariant();
+        public string DayNumber => Date.ToString("dd", CultureInfo.CurrentCulture);
+        public string DayName => Date.ToString("ddd", CultureInfo.CurrentCulture).TrimEnd('.').ToUpperInvariant();
 
         [ObservableProperty] private bool _isSelected;
     }

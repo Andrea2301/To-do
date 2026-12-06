@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using System;
 using System.Collections.Generic;
@@ -35,7 +36,7 @@ namespace DoItNow.Services.Backup
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(password))
-                throw new ArgumentException("La contraseña del respaldo es obligatoria.", nameof(password));
+                throw new ArgumentException(Loc.T("La contraseña del respaldo es obligatoria."), nameof(password));
 
             var tempPath = Path.Combine(
                 Path.GetTempPath(), $"doitnow-backup-{Guid.NewGuid():N}.ditvault");
@@ -64,7 +65,7 @@ namespace DoItNow.Services.Backup
             CancellationToken cancellationToken = default)
         {
             if (string.IsNullOrWhiteSpace(password))
-                throw new ArgumentException("La contraseña del respaldo es obligatoria.", nameof(password));
+                throw new ArgumentException(Loc.T("La contraseña del respaldo es obligatoria."), nameof(password));
 
             var content = await _store.DownloadAsync(fileId, cancellationToken);
 

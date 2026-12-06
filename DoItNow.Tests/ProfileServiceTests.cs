@@ -272,4 +272,19 @@ public class ProfileServiceTests
         Assert.Null(service.FindByName("Otra"));
         Assert.Null(service.FindByName(""));
     }
+
+    [Fact]
+    public void Language_DefaultsToSpanishAndPersistsGlobally()
+    {
+        using var env = new TestEnvironment();
+        var service = new ProfileService();
+
+        Assert.Equal("es", service.GetLanguage());
+
+        service.SetLanguage("en");
+        Assert.Equal("en", new ProfileService().GetLanguage());
+
+        service.SetLanguage("");
+        Assert.Equal("es", new ProfileService().GetLanguage());
+    }
 }

@@ -1,3 +1,5 @@
+using DoItNow.Localization;
+using DoItNow.Models;
 using DoItNow.Services;
 using DoItNow.ViewModels;
 using System;
@@ -389,11 +391,11 @@ namespace DoItNow
                 var overdue = vm.Dashboard.OverdueCount;
 
                 var message = pending == 0
-                    ? "Todo al día. Disfruta el momento. 🌿"
-                    : $"Tienes {pending} tareas pendientes" +
-                      (overdue > 0 ? $" y {overdue} vencidas." : ".");
+                    ? Loc.T("Todo al día. Disfruta el momento. 🌿")
+                    : Loc.F("Tienes {0} tareas pendientes", pending) +
+                      (overdue > 0 ? Loc.F(" y {0} vencidas.", overdue) : ".");
 
-                ToastService.Info(message, "Notificaciones");
+                ToastService.Info(message, Loc.T("Notificaciones"));
             }
         }
 
@@ -402,8 +404,105 @@ namespace DoItNow
             if (DataContext is MainViewModel vm)
             {
                 vm.NavigateToSettingsCommand.Execute(null);
-                ToastService.Info("Ajusta la IA, el tema y los datos de demostración.", "Configuración");
+                ToastService.Info(Loc.T("Ajusta la IA, el tema y los datos de demostración."), Loc.T("Configuración"));
             }
+        }
+
+        #endregion
+
+        #region Board drag and drop
+
+        private Point _taskDragStart;
+        private TaskItem? _taskDragCandidate;
+
+        private MainViewModel? ViewModel => DataContext as MainViewModel;
+
+        private void TaskCard_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            if (e.LeftButton != MouseButtonState.Pressed) return;
+
+            if (sender is FrameworkElement { DataContext: TaskItem task })
+            {
+                _taskDragCandidate = task;
+                _taskDragStart = e.GetPosition(null);
+            }
+        }
+
+        private void TaskCard_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (_taskDragCandidate is null) return;
+
+            if (e.LeftButton != MouseButtonState.Pressed)
+            {
+                _taskDragCandidate = null;
+                return;
+            }
+
+            var position = e.GetPosition(null);
+            if (Math.Abs(position.X - _taskDragStart.X) < SystemParameters.MinimumHorizontalDragDistance &&
+                Math.Abs(position.Y - _taskDragStart.Y) < SystemParameters.MinimumVerticalDragDistance)
+                return;
+
+            var task = _taskDragCandidate;
+            _taskDragCandidate = null;
+
+            DragDrop.DoDragDrop(
+                (DependencyObject)sender,
+                new DataObject(typeof(TaskItem), task),
+                DragDropEffects.Move);
+
+            // Si el arrastre se cancela (Esc o fuera del tablero), no deja resaltes activos.
+            ClearDropTargets();
+        }
+
+        private static TaskBoardColumn? ColumnFrom(object sender)
+            => (sender as FrameworkElement)?.DataContext as TaskBoardColumn;
+
+        private void ClearDropTargets()
+        {
+            if (ViewModel?.Tasks.BoardColumns is { } columns)
+            {
+                foreach (var item in columns)
+                    item.IsDropTarget = false;
+            }
+        }
+
+        private void BoardColumn_DragEnter(object sender, DragEventArgs e) => UpdateDropTarget(sender, e);
+
+        private void BoardColumn_DragOver(object sender, DragEventArgs e) => UpdateDropTarget(sender, e);
+
+        private void UpdateDropTarget(object sender, DragEventArgs e)
+        {
+            var column = ColumnFrom(sender);
+            var accepts = column != null && e.Data.GetDataPresent(typeof(TaskItem));
+
+            if (ViewModel?.Tasks.BoardColumns is { } columns)
+            {
+                foreach (var item in columns)
+                    item.IsDropTarget = accepts && ReferenceEquals(item, column);
+            }
+
+            e.Effects = accepts ? DragDropEffects.Move : DragDropEffects.None;
+            e.Handled = true;
+        }
+
+        private void BoardColumn_DragLeave(object sender, DragEventArgs e)
+        {
+            if (ColumnFrom(sender) is { } column)
+                column.IsDropTarget = false;
+        }
+
+        private async void BoardColumn_Drop(object sender, DragEventArgs e)
+        {
+            var column = ColumnFrom(sender);
+            ClearDropTargets();
+
+            e.Handled = true;
+
+            if (column is null || ViewModel is null) return;
+            if (e.Data.GetData(typeof(TaskItem)) is not TaskItem task) return;
+
+            await ViewModel.Tasks.MoveTaskToStateAsync(task, column.StateKey);
         }
 
         #endregion
@@ -527,12 +626,13 @@ namespace DoItNow
         /// </summary>
         private void LogoutButton_Click(object sender, RoutedEventArgs e)
         {
-            var name = AppSession.CurrentProfile?.DisplayName ?? "tu perfil";
+            var name = AppSession.CurrentProfile?.DisplayName ?? Loc.T("tu perfil");
 
             var confirmed = DialogService.Confirm(
-                "Cerrar sesión",
-                $"¿Cerrar la sesión de «{name}»?\n\n" +
-                "Tus datos se guardan y podrás volver a entrar desde la pantalla de perfiles.");
+                Loc.T("Cerrar sesión"),
+                Loc.F(
+                    "¿Cerrar la sesión de «{0}»?\n\nTus datos se guardan y podrás volver a entrar desde la pantalla de perfiles.",
+                    name));
 
             if (!confirmed) return;
 

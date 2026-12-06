@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DoItNow.Data;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using System;
@@ -18,6 +19,7 @@ namespace DoItNow.ViewModels
         private readonly SettingsService _settingsService;
         private readonly OllamaService _ollamaService;
         private readonly TaskService _taskService;
+        private readonly ProfileService _profileService;
         private bool _isLoaded;
 
         /// <summary>Se dispara tras cargar datos de demostración para refrescar las vistas.</summary>
@@ -29,6 +31,7 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private bool _isApiKeyVisible;
         [ObservableProperty] private string _aiProvider = "Auto";
         [ObservableProperty] private ThemeInfo? _selectedTheme;
+        [ObservableProperty] private LanguageInfo? _selectedLanguage;
         [ObservableProperty] private string _databasePath = AppDbContext.DatabasePath;
         [ObservableProperty] private string _statusMessage = string.Empty;
         [ObservableProperty] private bool _isSaving;
@@ -44,12 +47,14 @@ namespace DoItNow.ViewModels
 
         public ObservableCollection<string> AvailableProviders { get; } = new() { "Auto", "Ollama", "Groq" };
         public IReadOnlyList<ThemeInfo> AvailableThemes => ThemeService.Themes;
+        public IReadOnlyList<LanguageInfo> AvailableLanguages => LocalizationService.Languages;
 
         private bool _syncingTheme;
+        private bool _syncingLanguage;
 
         /// <summary>Representación segura de la clave: nunca se muestra completa en pantalla.</summary>
         public string MaskedGroqApiKey => string.IsNullOrWhiteSpace(GroqApiKey)
-            ? "Sin clave configurada"
+            ? Loc.T("Sin clave configurada")
             : "••••••••••••••••••••••••";
 
         partial void OnGroqApiKeyChanged(string value)
@@ -64,6 +69,14 @@ namespace DoItNow.ViewModels
                 SettingsService.KeyTheme,
                 value.Id,
                 "Tema de la aplicación");
+        }
+
+        partial void OnSelectedLanguageChanged(LanguageInfo? value)
+        {
+            if (value == null || _syncingLanguage) return;
+
+            LocalizationService.Instance.SetLanguage(value.Id);
+            _profileService.SetLanguage(value.Id);
         }
 
         private void OnThemeServiceChanged(ThemeInfo theme)
@@ -89,6 +102,7 @@ namespace DoItNow.ViewModels
             _settingsService = settingsService ?? new SettingsService();
             _ollamaService = ollamaService ?? new OllamaService(_settingsService);
             _taskService = new TaskService();
+            _profileService = new ProfileService();
 
             ThemeService.ThemeChanged += OnThemeServiceChanged;
             _ = LoadSettingsAsync();
@@ -125,12 +139,22 @@ namespace DoItNow.ViewModels
                     _syncingTheme = false;
                 }
 
+                _syncingLanguage = true;
+                try
+                {
+                    SelectedLanguage = LocalizationService.Find(LocalizationService.Instance.Language);
+                }
+                finally
+                {
+                    _syncingLanguage = false;
+                }
+
                 await RefreshModelsAsync();
                 _isLoaded = true;
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ Error al cargar configuración: {ex.Message}";
+                StatusMessage = Loc.F("⚠️ Error al cargar configuración: {0}", ex.Message);
             }
             finally
             {
@@ -143,7 +167,7 @@ namespace DoItNow.ViewModels
         {
             try
             {
-                StatusMessage = "Comprobando servicios de IA...";
+                StatusMessage = Loc.T("Comprobando servicios de IA...");
                 var (_, _, badge) = await _ollamaService.GetActiveProviderStatusAsync();
 
                 var installed = await _ollamaService.GetInstalledModelsAsync();
@@ -189,11 +213,11 @@ namespace DoItNow.ViewModels
                     SelectedModel = AvailableModels[0];
                 }
 
-                StatusMessage = $"Estado actual: {badge}";
+                StatusMessage = Loc.F("Estado actual: {0}", badge);
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠️ No se pudieron listar modelos: {ex.Message}";
+                StatusMessage = Loc.F("⚠️ No se pudieron listar modelos: {0}", ex.Message);
             }
         }
 
@@ -204,7 +228,7 @@ namespace DoItNow.ViewModels
             IsSaving = true;
             try
             {
-                StatusMessage = "Guardando configuración...";
+                StatusMessage = Loc.T("Guardando configuración...");
                 var url = string.IsNullOrWhiteSpace(OllamaUrl) ? "http://localhost:11434" : OllamaUrl.Trim();
                 var model = string.IsNullOrWhiteSpace(SelectedModel) ? "llama3.2" : SelectedModel;
                 var groqKey = GroqApiKey?.Trim() ?? string.Empty;
@@ -218,11 +242,11 @@ namespace DoItNow.ViewModels
                 await _settingsService.SetSettingAsync(SettingsService.KeyTheme, themeId, "Tema de la aplicación");
 
                 var (_, _, badge) = await _ollamaService.GetActiveProviderStatusAsync();
-                StatusMessage = $"✓ ¡Guardado exitosamente! {badge}";
+                StatusMessage = Loc.F("✓ ¡Guardado exitosamente! {0}", badge);
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ Error al guardar: {ex.Message}";
+                StatusMessage = Loc.F("❌ Error al guardar: {0}", ex.Message);
             }
             finally
             {
@@ -239,7 +263,7 @@ namespace DoItNow.ViewModels
         {
             try
             {
-                StatusMessage = "Cargando datos de demostración...";
+                StatusMessage = Loc.T("Cargando datos de demostración...");
                 var existing = await _taskService.GetAllTasksAsync();
                 var existingTitles = existing
                     .Select(t => t.Title)
@@ -256,18 +280,20 @@ namespace DoItNow.ViewModels
                 }
 
                 StatusMessage = demo.Count > 0
-                    ? $"✓ Se añadieron {demo.Count} tareas de demostración."
-                    : "ℹ️ Los datos de demostración ya estaban cargados.";
+                    ? Loc.F("✓ Se añadieron {0} tareas de demostración.", demo.Count)
+                    : Loc.T("ℹ️ Los datos de demostración ya estaban cargados.");
 
                 ToastService.Success(
-                    demo.Count > 0 ? $"{demo.Count} tareas de demo añadidas" : "La demo ya estaba cargada",
-                    "Datos de demostración");
+                    demo.Count > 0
+                        ? Loc.F("{0} tareas de demo añadidas", demo.Count)
+                        : Loc.T("La demo ya estaba cargada"),
+                    Loc.T("Datos de demostración"));
 
                 DemoDataLoaded?.Invoke();
             }
             catch (Exception ex)
             {
-                StatusMessage = $"❌ No se pudieron cargar los datos demo: {ex.Message}";
+                StatusMessage = Loc.F("❌ No se pudieron cargar los datos demo: {0}", ex.Message);
             }
         }
 
@@ -424,7 +450,7 @@ namespace DoItNow.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo abrir el navegador: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo abrir el navegador: {0}", ex.Message);
             }
         }
 
@@ -446,7 +472,7 @@ namespace DoItNow.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo abrir la carpeta: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo abrir la carpeta: {0}", ex.Message);
             }
         }
     }

@@ -1,7 +1,8 @@
 <Window x:Class="DoItNow.Views.LoginWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="DoItNow · Perfiles"
+        xmlns:loc="clr-namespace:DoItNow.Localization"
+        loc:Loc.Title="DoItNow · Perfiles"
         Width="980" Height="640"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" ShowInTaskbar="True"
@@ -195,7 +196,7 @@
 
                     <TextBlock Text="DoItNow" FontSize="30" FontWeight="Bold" Foreground="White"
                                Margin="0,20,0,4" FontFamily="Segoe UI"/>
-                    <TextBlock Text="Tu sistema operativo de productividad, en local."
+                    <TextBlock loc:Loc.Tr="Tu sistema operativo de productividad, en local."
                                FontSize="12.5" Foreground="{DynamicResource HeaderSubtleBrush}"
                                TextWrapping="Wrap" FontFamily="Segoe UI"/>
 
@@ -206,9 +207,9 @@
                             <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}"
                                      VerticalAlignment="Top" Margin="0,5,12,0"/>
                             <StackPanel>
-                                <TextBlock Text="Un perfil, una base de datos" FontSize="12"
+                                <TextBlock loc:Loc.Tr="Un perfil, una base de datos" FontSize="12"
                                            FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Tareas, notas y chat separados por espacio."
+                                <TextBlock loc:Loc.Tr="Tareas, notas y chat separados por espacio."
                                            FontSize="10.5" Foreground="{DynamicResource HeaderSubtleBrush}"
                                            TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
@@ -218,9 +219,9 @@
                             <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}"
                                      VerticalAlignment="Top" Margin="0,5,12,0"/>
                             <StackPanel>
-                                <TextBlock Text="Bóveda cifrada por perfil" FontSize="12"
+                                <TextBlock loc:Loc.Tr="Bóveda cifrada por perfil" FontSize="12"
                                            FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="AES-256-GCM con contraseña maestra opcional."
+                                <TextBlock loc:Loc.Tr="AES-256-GCM con contraseña maestra opcional."
                                            FontSize="10.5" Foreground="{DynamicResource HeaderSubtleBrush}"
                                            TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
@@ -230,9 +231,9 @@
                             <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}"
                                      VerticalAlignment="Top" Margin="0,5,12,0"/>
                             <StackPanel>
-                                <TextBlock Text="Sin cuenta ni servidor" FontSize="12"
+                                <TextBlock loc:Loc.Tr="Sin cuenta ni servidor" FontSize="12"
                                            FontWeight="SemiBold" Foreground="White"/>
-                                <TextBlock Text="Todo se queda en este equipo."
+                                <TextBlock loc:Loc.Tr="Todo se queda en este equipo."
                                            FontSize="10.5" Foreground="{DynamicResource HeaderSubtleBrush}"
                                            TextWrapping="Wrap" Margin="0,2,0,0"/>
                             </StackPanel>
@@ -257,11 +258,11 @@
 
                 <!-- Top bar -->
                 <Grid Grid.Row="0" Margin="0,0,0,16">
-                    <TextBlock Text="PERFILES LOCALES" FontSize="9" FontWeight="Bold"
+                    <TextBlock loc:Loc.Tr="PERFILES LOCALES" FontSize="9" FontWeight="Bold"
                                Foreground="{DynamicResource TextMutedBrush}"
                                VerticalAlignment="Center"/>
                     <Button HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Style="{StaticResource LinkButton}" Click="Close_Click" ToolTip="Cerrar"
+                            Style="{StaticResource LinkButton}" Click="Close_Click" loc:Loc.Tip="Cerrar"
                             AutomationProperties.Name="Cerrar">
                         <TextBlock Text="✕" FontSize="12" FontWeight="Bold"
                                    Foreground="{DynamicResource TextMutedBrush}"/>
@@ -281,9 +282,9 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,14">
-                            <TextBlock Text="¿Quién está usando DoItNow?" FontSize="22" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="¿Quién está usando DoItNow?" FontSize="22" FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Elige un perfil para continuar o crea uno nuevo."
+                            <TextBlock loc:Loc.Tr="Elige un perfil para continuar o crea uno nuevo."
                                        FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
                                        Margin="0,5,0,0"/>
                         </StackPanel>
@@ -342,7 +343,7 @@
                         <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,14,0,0">
                             <Button Style="{StaticResource AccentButton}" Click="ShowCreate_Click"
                                     AutomationProperties.Name="Crear perfil">
-                                <TextBlock Text="+  Crear perfil" FontSize="12" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="+  Crear perfil" FontSize="12" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentInkBrush}"/>
                             </Button>
                             <TextBlock x:Name="ProfilesHint" Text=""
@@ -359,7 +360,7 @@
                             <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Left"
                                     Click="ShowProfiles_Click" Margin="0,0,0,18"
                                     AutomationProperties.Name="Otros perfiles">
-                                <TextBlock Text="←  Otros perfiles" FontSize="10.5"
+                                <TextBlock loc:Loc.Tr="←  Otros perfiles" FontSize="10.5"
                                            Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </Button>
 
@@ -372,11 +373,11 @@
                                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
-                                    <TextBlock x:Name="UnlockName" Text="Perfil" FontSize="20"
+                                    <TextBlock x:Name="UnlockName" loc:Loc.Tr="Perfil" FontSize="20"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource TextPrimaryBrush}"
                                                TextTrimming="CharacterEllipsis" MaxWidth="250"/>
-                                    <TextBlock x:Name="UnlockAccess" Text="Protegido con contraseña"
+                                    <TextBlock x:Name="UnlockAccess" loc:Loc.Tr="Protegido con contraseña"
                                                FontSize="10.5"
                                                Foreground="{DynamicResource TextMutedBrush}"
                                                Margin="0,3,0,0"/>
@@ -384,7 +385,7 @@
                             </StackPanel>
 
                             <StackPanel Margin="0,24,0,0">
-                                <TextBlock Text="CONTRASEÑA" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock loc:Loc.Tr="CONTRASEÑA" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource FieldBorder}">
                                     <PasswordBox x:Name="UnlockPassword"
                                                  Style="{StaticResource FieldPassword}"/>
@@ -399,28 +400,28 @@
                             <Button Style="{StaticResource AccentButton}" Margin="0,16,0,0"
                                     HorizontalAlignment="Left" Click="Unlock_Click"
                                     AutomationProperties.Name="Entrar">
-                                <TextBlock Text="Entrar" FontSize="12" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="Entrar" FontSize="12" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentInkBrush}"/>
                             </Button>
 
                             <WrapPanel Margin="0,22,0,0">
                                 <Button Style="{StaticResource LinkButton}" Click="ChangePassword_Click"
                                         AutomationProperties.Name="Cambiar contraseña">
-                                    <TextBlock Text="Cambiar contraseña" FontSize="10.5"
+                                    <TextBlock loc:Loc.Tr="Cambiar contraseña" FontSize="10.5"
                                                Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </Button>
                                 <TextBlock Text="·" FontSize="10.5" Margin="6,0"
                                            Foreground="{DynamicResource TextMutedBrush}"/>
                                 <Button Style="{StaticResource LinkButton}" Click="RemovePassword_Click"
                                         AutomationProperties.Name="Quitar contraseña">
-                                    <TextBlock Text="Quitar contraseña" FontSize="10.5"
+                                    <TextBlock loc:Loc.Tr="Quitar contraseña" FontSize="10.5"
                                                Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </Button>
                                 <TextBlock Text="·" FontSize="10.5" Margin="6,0"
                                            Foreground="{DynamicResource TextMutedBrush}"/>
                                 <Button Style="{StaticResource LinkButton}" Click="DeleteProfile_Click"
                                         AutomationProperties.Name="Eliminar perfil">
-                                    <TextBlock Text="Eliminar perfil" FontSize="10.5"
+                                    <TextBlock loc:Loc.Tr="Eliminar perfil" FontSize="10.5"
                                                Foreground="{DynamicResource DangerTextBrush}"/>
                                 </Button>
                             </WrapPanel>
@@ -437,33 +438,33 @@
                                 <Button x:Name="CreateBackButton" Style="{StaticResource LinkButton}"
                                         HorizontalAlignment="Left" Click="ShowProfiles_Click"
                                         Margin="0,0,0,16" AutomationProperties.Name="Otros perfiles">
-                                    <TextBlock Text="←  Otros perfiles" FontSize="10.5"
+                                    <TextBlock loc:Loc.Tr="←  Otros perfiles" FontSize="10.5"
                                                Foreground="{DynamicResource TextSecondaryBrush}"/>
                                 </Button>
 
-                                <TextBlock Text="Nuevo perfil" FontSize="22" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="Nuevo perfil" FontSize="22" FontWeight="Bold"
                                            Foreground="{DynamicResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Cada perfil guarda sus tareas, notas y bóveda en su propia base."
+                                <TextBlock loc:Loc.Tr="Cada perfil guarda sus tareas, notas y bóveda en su propia base."
                                            FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
                                            TextWrapping="Wrap" Margin="0,5,0,18"/>
 
-                                <TextBlock Text="NOMBRE" Style="{StaticResource FieldLabel}"/>
+                                <TextBlock loc:Loc.Tr="NOMBRE" Style="{StaticResource FieldLabel}"/>
                                 <Border Style="{StaticResource FieldBorder}">
                                     <TextBox x:Name="NewName" Style="{StaticResource FieldBox}"
                                              MaxLength="32"/>
                                 </Border>
 
-                                <TextBlock Text="CONTRASEÑA (OPCIONAL)" Style="{StaticResource FieldLabel}"
+                                <TextBlock loc:Loc.Tr="CONTRASEÑA (OPCIONAL)" Style="{StaticResource FieldLabel}"
                                            Margin="0,16,0,5"/>
                                 <Border Style="{StaticResource FieldBorder}">
                                     <PasswordBox x:Name="NewPassword"
                                                  Style="{StaticResource FieldPassword}"/>
                                 </Border>
-                                <TextBlock Text="Mínimo 8 caracteres. Déjalo vacío para entrar sin contraseña."
+                                <TextBlock loc:Loc.Tr="Mínimo 8 caracteres. Déjalo vacío para entrar sin contraseña."
                                            FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                            TextWrapping="Wrap" Margin="0,5,0,0"/>
 
-                                <TextBlock Text="REPITE LA CONTRASEÑA" Style="{StaticResource FieldLabel}"
+                                <TextBlock loc:Loc.Tr="REPITE LA CONTRASEÑA" Style="{StaticResource FieldLabel}"
                                            Margin="0,14,0,5"/>
                                 <Border Style="{StaticResource FieldBorder}">
                                     <PasswordBox x:Name="ConfirmPassword"
@@ -478,7 +479,7 @@
                                 <Button Style="{StaticResource AccentButton}" Margin="0,18,0,0"
                                         HorizontalAlignment="Left" Click="Create_Click"
                                         AutomationProperties.Name="Crear y entrar">
-                                    <TextBlock Text="Crear y entrar" FontSize="12" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="Crear y entrar" FontSize="12" FontWeight="Bold"
                                                Foreground="{DynamicResource AccentInkBrush}"/>
                                 </Button>
                             </StackPanel>
@@ -487,7 +488,7 @@
                 </Grid>
 
                 <TextBlock Grid.Row="2" Margin="0,16,0,0"
-                           Text="La contraseña bloquea el acceso a la app; no cifra toda la base de datos. La bóveda tiene su propio cifrado."
+                           loc:Loc.Tr="La contraseña bloquea el acceso a la app; no cifra toda la base de datos. La bóveda tiene su propio cifrado."
                            FontSize="9.5" Foreground="{DynamicResource TextSubtleBrush}"
                            TextWrapping="Wrap"/>
             </Grid>

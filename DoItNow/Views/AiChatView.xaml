@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:conv="clr-namespace:DoItNow.Converters"
+             xmlns:loc="clr-namespace:DoItNow.Localization"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="900">
 
@@ -39,7 +40,7 @@
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="Asistente de Productividad DoItNow" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock loc:Loc.Tr="Asistente de Productividad DoItNow" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
@@ -51,7 +52,7 @@
                         <Border CornerRadius="12" Padding="12,6">
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="SyncAlt" Width="12" Height="12" Foreground="{DynamicResource TextOnMutedBrush}" Margin="0,0,6,0"/>
-                                <TextBlock Text="Reconectar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextOnMutedBrush}"/>
+                                <TextBlock loc:Loc.Tr="Reconectar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextOnMutedBrush}"/>
                             </StackPanel>
                         </Border>
                     </Button>
@@ -60,7 +61,7 @@
                         <Border CornerRadius="12" Padding="12,6">
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="Trash" Width="12" Height="12" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,6,0"/>
-                                <TextBlock Text="Limpiar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock loc:Loc.Tr="Limpiar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}"/>
                             </StackPanel>
                         </Border>
                     </Button>
@@ -97,23 +98,23 @@
 
             <!-- 3. Quick Prompt Chips -->
             <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
-                <TextBlock Text="Sugerencias rápidas:" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock loc:Loc.Tr="Sugerencias rápidas:" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <Button Command="{Binding SendQuickPromptCommand}" CommandParameter="¿Cómo puedo estructurar mis tareas de hoy para ser más eficiente?"
                         Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,6,0">
                     <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="10,5">
-                        <TextBlock Text="🗓️ Planificar hoy" FontSize="11" Foreground="{DynamicResource TextStrongBrush}"/>
+                        <TextBlock loc:Loc.Tr="🗓️ Planificar hoy" FontSize="11" Foreground="{DynamicResource TextStrongBrush}"/>
                     </Border>
                 </Button>
                 <Button Command="{Binding SendQuickPromptCommand}" CommandParameter="Revisa las prioridades recomendadas para mis pendientes."
                         Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,6,0">
                     <Border Background="{DynamicResource AccentBrush}" CornerRadius="12" Padding="10,5">
-                        <TextBlock Text="⚡ Priorizar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                        <TextBlock loc:Loc.Tr="⚡ Priorizar" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource AccentInkDeepBrush}"/>
                     </Border>
                 </Button>
                 <Button Command="{Binding SendQuickPromptCommand}" CommandParameter="Dame un consejo rápido de productividad técnica."
                         Background="Transparent" BorderThickness="0" Cursor="Hand">
                     <Border Background="{DynamicResource ChipBrush}" CornerRadius="12" Padding="10,5">
-                        <TextBlock Text="💡 Tip del día" FontSize="11" Foreground="{DynamicResource TextStrongBrush}"/>
+                        <TextBlock loc:Loc.Tr="💡 Tip del día" FontSize="11" Foreground="{DynamicResource TextStrongBrush}"/>
                     </Border>
                 </Button>
             </StackPanel>
@@ -146,9 +147,9 @@
                         </Style>
                     </Button.Resources>
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Enviar" FontSize="13" FontWeight="Bold" Foreground="White" Margin="0,0,8,0"
+                        <TextBlock loc:Loc.Tr="Enviar" FontSize="13" FontWeight="Bold" Foreground="White" Margin="0,0,8,0"
                                    Visibility="{Binding IsGenerating, Converter={StaticResource InvBoolToVis}}"/>
-                        <TextBlock Text="Pensando..." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
+                        <TextBlock loc:Loc.Tr="Pensando..." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"
                                    Visibility="{Binding IsGenerating, Converter={StaticResource BoolToVis}}"/>
                         <fa:IconImage Icon="PaperPlane" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}"/>
                     </StackPanel>

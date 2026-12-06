@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using System;
@@ -39,7 +40,7 @@ namespace DoItNow.Views
             if (profiles.Count == 0)
             {
                 ShowCreate(clearFields: false);
-                ProfilesHint.Text = "Crea tu primer perfil para empezar.";
+                ProfilesHint.Text = Loc.T("Crea tu primer perfil para empezar.");
             }
             else
             {
@@ -134,7 +135,7 @@ namespace DoItNow.Views
 
             if (!_profileService.VerifyPassword(_selectedProfile, UnlockPassword.Password))
             {
-                ShowUnlockMessage("Contraseña incorrecta. Inténtalo de nuevo.", isError: true);
+                ShowUnlockMessage(Loc.T("Contraseña incorrecta. Inténtalo de nuevo."), isError: true);
                 UnlockPassword.SelectAll();
                 UnlockPassword.Focus();
                 return;
@@ -153,7 +154,7 @@ namespace DoItNow.Views
 
             if (name.Length < 2)
             {
-                ShowCreateError("El nombre debe tener al menos 2 caracteres.");
+                ShowCreateError(Loc.T("El nombre debe tener al menos 2 caracteres."));
                 NewName.Focus();
                 return;
             }
@@ -164,15 +165,15 @@ namespace DoItNow.Views
             {
                 if (password.Length < ProfileService.MinPasswordLength)
                 {
-                    ShowCreateError(
-                        $"La contraseña debe tener al menos {ProfileService.MinPasswordLength} caracteres.");
+                    ShowCreateError(Loc.F(
+                        "La contraseña debe tener al menos {0} caracteres.", ProfileService.MinPasswordLength));
                     NewPassword.Focus();
                     return;
                 }
 
                 if (!string.Equals(password, confirmation, StringComparison.Ordinal))
                 {
-                    ShowCreateError("Las contraseñas no coinciden.");
+                    ShowCreateError(Loc.T("Las contraseñas no coinciden."));
                     ConfirmPassword.SelectAll();
                     ConfirmPassword.Focus();
                     return;
@@ -197,8 +198,8 @@ namespace DoItNow.Views
             if (_selectedProfile is null) return;
 
             var password = DialogService.AskPassword(
-                "Cambiar contraseña",
-                $"Nueva contraseña para {_selectedProfile.DisplayName}.",
+                Loc.T("Cambiar contraseña"),
+                Loc.F("Nueva contraseña para {0}.", _selectedProfile.DisplayName),
                 confirm: true,
                 requireMinLength: true);
 
@@ -207,7 +208,7 @@ namespace DoItNow.Views
             try
             {
                 _profileService.ChangePassword(_selectedProfile, password);
-                ShowUnlockMessage("Contraseña actualizada.", isError: false);
+                ShowUnlockMessage(Loc.T("Contraseña actualizada."), isError: false);
             }
             catch (Exception ex)
             {
@@ -222,9 +223,10 @@ namespace DoItNow.Views
             var name = _selectedProfile.DisplayName;
 
             var confirmed = DialogService.Confirm(
-                "Quitar contraseña",
-                $"¿Quitar la contraseña de «{name}»?\n\n" +
-                "El perfil se abrirá directamente desde la lista, sin pedir contraseña.");
+                Loc.T("Quitar contraseña"),
+                Loc.F(
+                    "¿Quitar la contraseña de «{0}»?\n\nEl perfil se abrirá directamente desde la lista, sin pedir contraseña.",
+                    name));
 
             if (!confirmed) return;
 
@@ -237,7 +239,7 @@ namespace DoItNow.Views
             }
             catch (Exception ex)
             {
-                ShowUnlockMessage($"No se pudo quitar la contraseña: {ex.Message}", isError: true);
+                ShowUnlockMessage(Loc.F("No se pudo quitar la contraseña: {0}", ex.Message), isError: true);
             }
         }
 
@@ -248,10 +250,10 @@ namespace DoItNow.Views
             var name = _selectedProfile.DisplayName;
 
             var confirmed = DialogService.Confirm(
-                "Eliminar perfil",
-                $"¿Eliminar el perfil «{name}» y todos sus datos?\n\n" +
-                "Se borrarán sus tareas, notas, historial de chat y bóveda. " +
-                "Esta acción no se puede deshacer.");
+                Loc.T("Eliminar perfil"),
+                Loc.F(
+                    "¿Eliminar el perfil «{0}» y todos sus datos?\n\nSe borrarán sus tareas, notas, historial de chat y bóveda. Esta acción no se puede deshacer.",
+                    name));
 
             if (!confirmed) return;
 
@@ -264,7 +266,7 @@ namespace DoItNow.Views
             }
             catch (Exception ex)
             {
-                ShowUnlockMessage($"No se pudo eliminar el perfil: {ex.Message}", isError: true);
+                ShowUnlockMessage(Loc.F("No se pudo eliminar el perfil: {0}", ex.Message), isError: true);
             }
         }
 
@@ -287,8 +289,8 @@ namespace DoItNow.Views
             {
                 AppSession.SignOut();
                 DialogService.Error(
-                    "No se pudo abrir el perfil",
-                    $"No se pudo preparar la sesión de «{profile.DisplayName}».\n\n{ex.Message}");
+                    Loc.T("No se pudo abrir el perfil"),
+                    Loc.F("No se pudo preparar la sesión de «{0}».\n\n{1}", profile.DisplayName, ex.Message));
             }
         }
 

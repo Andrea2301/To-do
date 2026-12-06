@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using System;
 using System.Collections.Generic;
 
@@ -60,13 +61,16 @@ namespace DoItNow.Models
         public DateTime? UpdatedAt { get; set; }
         public DateTime? CompletedAt { get; set; }
 
+        /// <summary>Vencida: no completada y con fecha anterior a hoy.</summary>
+        public bool IsOverdue => !IsCompleted && DueDate.Date < DateTime.Today;
+
         // Métricas de tiempo y productividad
         public int? EstimatedMinutes { get; set; }
         public int? ActualMinutes { get; set; }
 
         public string DurationLabel => EstimatedMinutes.HasValue
             ? $"{EstimatedMinutes} min"
-            : "Sin duración";
+            : Loc.T("Sin duración");
 
         // Enriquecimiento por IA (Ollama)
         public string? AiSummary { get; set; }

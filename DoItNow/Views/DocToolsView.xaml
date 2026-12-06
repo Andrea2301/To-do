@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
              xmlns:conv="clr-namespace:DoItNow.Converters"
+             xmlns:loc="clr-namespace:DoItNow.Localization"
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900">
 
@@ -204,7 +205,7 @@
                               VerticalAlignment="Center" Margin="8,0,4,0"/>
 
                     <Button Grid.Column="3" Style="{StaticResource GhostButton}" Padding="7"
-                            ToolTip="Quitar de la cola"
+                            loc:Loc.Tip="Quitar de la cola"
                             Command="{Binding DataContext.RemoveJobCommand,
                                 RelativeSource={RelativeSource AncestorType=UserControl}}"
                             CommandParameter="{Binding}">
@@ -228,7 +229,7 @@
                 <Button Style="{StaticResource ModeTabConvert}" Command="{Binding ShowConverterCommand}">
                     <StackPanel Orientation="Horizontal">
                         <fa:IconImage Icon="SyncAlt" Style="{StaticResource TabIconActive}"/>
-                        <TextBlock Text="Convertir" Style="{StaticResource TabLabelActive}"/>
+                        <TextBlock loc:Loc.Tr="Convertir" Style="{StaticResource TabLabelActive}"/>
                     </StackPanel>
                 </Button>
 
@@ -236,7 +237,7 @@
                         Margin="6,0,0,0">
                     <StackPanel Orientation="Horizontal">
                         <fa:IconImage Icon="Magic" Style="{StaticResource TabIconActiveInverse}"/>
-                        <TextBlock Text="Extraer tareas (IA)" Style="{StaticResource TabLabelActiveInverse}"/>
+                        <TextBlock loc:Loc.Tr="Extraer tareas (IA)" Style="{StaticResource TabLabelActiveInverse}"/>
                     </StackPanel>
                 </Button>
             </StackPanel>
@@ -260,10 +261,10 @@
                         <StackPanel Orientation="Horizontal">
                             <fa:IconImage Icon="FileAlt" Width="20" Height="20"
                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,9,0"/>
-                            <TextBlock Text="Conversión local de documentos" FontSize="20" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Conversión local de documentos" FontSize="20" FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
-                        <TextBlock Text="PDF, Word, Excel, CSV, JSON, Markdown y texto. Nada se sube a internet."
+                        <TextBlock loc:Loc.Tr="PDF, Word, Excel, CSV, JSON, Markdown y texto. Nada se sube a internet."
                                    FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    Margin="29,3,0,0"/>
                     </StackPanel>
@@ -282,7 +283,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="Plus" Width="11" Height="11"
                                               Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0"/>
-                                <TextBlock Text="Añadir archivos" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock loc:Loc.Tr="Añadir archivos" FontSize="12" FontWeight="Bold" Foreground="White"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -307,14 +308,14 @@
 
                             <Grid Grid.Row="0" Margin="0,0,0,10">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="COLA" FontSize="10" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="COLA" FontSize="10" FontWeight="Bold"
                                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                                     <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="8"
                                             Padding="7,2" Margin="8,0,0,0">
                                         <TextBlock Text="{Binding Jobs.Count}" FontSize="9" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                     </Border>
-                                    <TextBlock Text="Arrastra archivos aquí" FontSize="10"
+                                    <TextBlock loc:Loc.Tr="Arrastra archivos aquí" FontSize="10"
                                                Foreground="{DynamicResource TextSubtleBrush}" Margin="10,0,0,0"
                                                VerticalAlignment="Center"
                                                Visibility="{Binding HasJobs, Converter={StaticResource InvBoolToVis}}"/>
@@ -323,7 +324,7 @@
                                 <Button HorizontalAlignment="Right" Style="{StaticResource GhostButton}"
                                         Command="{Binding ClearJobsCommand}"
                                         Visibility="{Binding Jobs.Count, Converter={StaticResource IntToVis}}">
-                                    <TextBlock Text="Vaciar" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock loc:Loc.Tr="Vaciar" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                 </Button>
                             </Grid>
@@ -365,10 +366,10 @@
                                 <fa:IconImage Icon="FileCirclePlus" Width="34" Height="34"
                                               Foreground="{DynamicResource TextSubtleBrush}"
                                               HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                                <TextBlock Text="Arrastra tus documentos aquí" FontSize="13" FontWeight="SemiBold"
+                                <TextBlock loc:Loc.Tr="Arrastra tus documentos aquí" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextSecondaryBrush}"
                                            HorizontalAlignment="Center"/>
-                                <TextBlock Text="o pulsa «Añadir archivos». Se convierten en tu equipo."
+                                <TextBlock loc:Loc.Tr="o pulsa «Añadir archivos». Se convierten en tu equipo."
                                            FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                            HorizontalAlignment="Center" Margin="0,3,0,0"/>
                             </StackPanel>
@@ -386,7 +387,7 @@
                             </Grid.RowDefinitions>
 
                             <Grid Grid.Row="0" Margin="0,0,0,8">
-                                <TextBlock Text="VISTA PREVIA" FontSize="10" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="VISTA PREVIA" FontSize="10" FontWeight="Bold"
                                            Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding PreviewTitle}" FontSize="10"
                                            Foreground="{DynamicResource TextMutedStrongBrush}"
@@ -409,10 +410,10 @@
                                         <fa:IconImage Icon="FileLines" Width="26" Height="26"
                                                       Foreground="{DynamicResource TextSubtleBrush}"
                                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Sin vista previa" FontSize="12" FontWeight="SemiBold"
+                                        <TextBlock loc:Loc.Tr="Sin vista previa" FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                                    HorizontalAlignment="Center"/>
-                                        <TextBlock Text="Convierte un archivo para ver el resultado."
+                                        <TextBlock loc:Loc.Tr="Convierte un archivo para ver el resultado."
                                                    FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                                    HorizontalAlignment="Center" Margin="0,2,0,0"
                                                    TextWrapping="Wrap" TextAlignment="Center" MaxWidth="200"/>
@@ -430,7 +431,7 @@
                                         <fa:IconImage Icon="FileAlt" Width="11" Height="11"
                                                       Foreground="{DynamicResource TextMutedStrongBrush}"
                                                       Margin="0,0,6,0"/>
-                                        <TextBlock Text="Abrir archivo" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock loc:Loc.Tr="Abrir archivo" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                     </StackPanel>
                                 </Button>
@@ -439,7 +440,7 @@
                                         <fa:IconImage Icon="FolderOpen" Width="11" Height="11"
                                                       Foreground="{DynamicResource TextMutedStrongBrush}"
                                                       Margin="0,0,6,0"/>
-                                        <TextBlock Text="Abrir carpeta" FontSize="10" FontWeight="SemiBold"
+                                        <TextBlock loc:Loc.Tr="Abrir carpeta" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                     </StackPanel>
                                 </Button>
@@ -468,14 +469,14 @@
                                            VerticalAlignment="Center"/>
                                 <Button Style="{StaticResource GhostButton}" Padding="8,2" Margin="4,0,0,0"
                                         Command="{Binding ChooseOutputFolderCommand}">
-                                    <TextBlock Text="Cambiar" FontSize="10" FontWeight="SemiBold"
+                                    <TextBlock loc:Loc.Tr="Cambiar" FontSize="10" FontWeight="SemiBold"
                                                Foreground="{DynamicResource AccentBrush}"
                                                TextDecorations="Underline"/>
                                 </Button>
                                 <Button Style="{StaticResource GhostButton}" Padding="8,2"
                                         Command="{Binding ResetOutputFolderCommand}"
                                         Visibility="{Binding UseSourceFolder, Converter={StaticResource InvBoolToVis}}">
-                                    <TextBlock Text="Restablecer" FontSize="10"
+                                    <TextBlock loc:Loc.Tr="Restablecer" FontSize="10"
                                                Foreground="White" Opacity="0.7"
                                                TextDecorations="Underline"/>
                                 </Button>
@@ -489,7 +490,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="SyncAlt" Width="12" Height="12"
                                               Foreground="{DynamicResource AccentInkBrush}" Margin="0,0,8,0"/>
-                                <TextBlock Text="Convertir" FontSize="12" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="Convertir" FontSize="12" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentInkBrush}"/>
                             </StackPanel>
                         </Button>
@@ -517,10 +518,10 @@
                         <StackPanel Orientation="Horizontal">
                             <fa:IconImage Icon="Magic" Width="20" Height="20"
                                           Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,9,0"/>
-                            <TextBlock Text="Extrae tareas desde tus documentos" FontSize="20" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="Extrae tareas desde tus documentos" FontSize="20" FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
-                        <TextBlock Text="Carga un archivo de texto y la IA detectará las tareas accionables."
+                        <TextBlock loc:Loc.Tr="Carga un archivo de texto y la IA detectará las tareas accionables."
                                    FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    Margin="29,3,0,0"/>
                     </StackPanel>
@@ -531,7 +532,7 @@
                         <Button.Resources>
                             <Style TargetType="Border"><Setter Property="CornerRadius" Value="12"/></Style>
                         </Button.Resources>
-                        <TextBlock Text="Limpiar" FontSize="11" FontWeight="SemiBold"
+                        <TextBlock loc:Loc.Tr="Limpiar" FontSize="11" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextMutedBrush}"/>
                     </Button>
                 </Grid>
@@ -554,7 +555,7 @@
                                 <TextBlock Text="{Binding FileName}" FontSize="13" FontWeight="SemiBold"
                                            Foreground="{DynamicResource TextPrimaryBrush}"/>
                             </StackPanel>
-                            <TextBlock Text="{Binding SelectedFilePath, FallbackValue='Arrastra un archivo aquí o haz clic en Seleccionar...'}"
+                            <TextBlock Text="{Binding SelectedFilePath}"
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        Margin="24,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
@@ -568,7 +569,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="FolderOpen" Width="13" Height="13"
                                               Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
-                                <TextBlock Text="Seleccionar archivo" FontSize="12" FontWeight="Bold" Foreground="White"/>
+                                <TextBlock loc:Loc.Tr="Seleccionar archivo" FontSize="12" FontWeight="Bold" Foreground="White"/>
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -582,9 +583,9 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,8">
-                        <TextBlock Text="VISTA PREVIA DEL CONTENIDO" FontSize="10" FontWeight="Bold"
+                        <TextBlock loc:Loc.Tr="VISTA PREVIA DEL CONTENIDO" FontSize="10" FontWeight="Bold"
                                    Foreground="{DynamicResource TextMutedBrush}"/>
-                        <TextBlock Text="{Binding WordCount, StringFormat='{}{0} palabras'}" FontSize="10"
+                        <TextBlock Text="{Binding WordCountLabel}" FontSize="10"
                                    Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Right"/>
                     </Grid>
 
@@ -605,11 +606,11 @@
                             <fa:IconImage Icon="FileCirclePlus" Width="34" Height="34"
                                           Foreground="{DynamicResource TextSubtleBrush}"
                                           HorizontalAlignment="Center" Margin="0,0,0,10"/>
-                            <TextBlock Text="Arrastra un documento o pega el texto aquí"
+                            <TextBlock loc:Loc.Tr="Arrastra un documento o pega el texto aquí"
                                        FontSize="13" FontWeight="SemiBold"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        HorizontalAlignment="Center"/>
-                            <TextBlock Text="La vista previa aparecerá en este espacio."
+                            <TextBlock loc:Loc.Tr="La vista previa aparecerá en este espacio."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        HorizontalAlignment="Center" Margin="0,3,0,0"/>
                         </StackPanel>
@@ -638,7 +639,7 @@
                             <StackPanel Orientation="Horizontal">
                                 <fa:IconImage Icon="Magic" Width="14" Height="14"
                                               Foreground="{DynamicResource AccentInkBrush}" Margin="0,0,8,0"/>
-                                <TextBlock Text="Extraer tareas con IA" FontSize="12" FontWeight="Bold"
+                                <TextBlock loc:Loc.Tr="Extraer tareas con IA" FontSize="12" FontWeight="Bold"
                                            Foreground="{DynamicResource AccentInkBrush}"/>
                             </StackPanel>
                         </Button>

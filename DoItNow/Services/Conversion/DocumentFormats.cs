@@ -1,5 +1,7 @@
+using DoItNow.Localization;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 
@@ -20,8 +22,30 @@ namespace DoItNow.Services.Conversion
     }
 
     /// <summary>Formato de salida disponible para un documento.</summary>
-    public sealed record ConversionTarget(string Key, string Label, string Extension)
+    public sealed class ConversionTarget : INotifyPropertyChanged
     {
+        public ConversionTarget(string key, string label, string extension)
+        {
+            Key = key;
+            SourceLabel = label;
+            Extension = extension;
+        }
+
+        public string Key { get; }
+
+        /// <summary>Etiqueta original en español; se traduce al mostrarla.</summary>
+        public string SourceLabel { get; }
+
+        public string Extension { get; }
+
+        public string Label => Loc.T(SourceLabel);
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        /// <summary>Notifica el cambio de idioma para refrescar el desplegable.</summary>
+        public void RefreshLocalization()
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Label)));
+
         public override string ToString() => Label;
     }
 
@@ -37,15 +61,15 @@ namespace DoItNow.Services.Conversion
         private static readonly ConversionTarget Json = new("json", "JSON (.json)", "json");
         private static readonly ConversionTarget Html = new("html", "HTML (.html)", "html");
 
-        public const string FileFilter =
-            "Documentos (*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt)|*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt|" +
-            "PDF (*.pdf)|*.pdf|" +
-            "Word (*.docx)|*.docx|" +
-            "Excel (*.xlsx)|*.xlsx|" +
-            "CSV (*.csv;*.tsv)|*.csv;*.tsv|" +
-            "JSON (*.json)|*.json|" +
-            "Markdown y texto (*.md;*.txt)|*.md;*.txt|" +
-            "Todos los archivos (*.*)|*.*";
+        public static string FileFilter =>
+            Loc.T("Documentos (*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt)|*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt|" +
+                  "PDF (*.pdf)|*.pdf|" +
+                  "Word (*.docx)|*.docx|" +
+                  "Excel (*.xlsx)|*.xlsx|" +
+                  "CSV (*.csv;*.tsv)|*.csv;*.tsv|" +
+                  "JSON (*.json)|*.json|" +
+                  "Markdown y texto (*.md;*.txt)|*.md;*.txt|" +
+                  "Todos los archivos (*.*)|*.*");
 
         public static DocumentKind Detect(string path)
         {
@@ -73,8 +97,8 @@ namespace DoItNow.Services.Conversion
             DocumentKind.Json => "JSON",
             DocumentKind.Markdown => "Markdown",
             DocumentKind.Html => "HTML",
-            DocumentKind.Text => "Texto",
-            _ => "Desconocido"
+            DocumentKind.Text => Loc.T("Texto"),
+            _ => Loc.T("Desconocido")
         };
 
         /// <summary>Etiqueta corta para el chip del archivo (PDF, DOCX, XLSX...).</summary>
@@ -100,11 +124,11 @@ namespace DoItNow.Services.Conversion
             var extension = Path.GetExtension(path).ToLowerInvariant();
             return extension switch
             {
-                ".doc" => "Los .doc antiguos no se pueden leer. Ábrelo en Word y guárdalo como .docx.",
-                ".xls" => "Los .xls antiguos no se pueden leer. Guárdalo como .xlsx.",
-                ".ppt" or ".pptx" => "PowerPoint todavía no está soportado.",
-                ".html" or ".htm" => "HTML está soportado como salida, no como entrada.",
-                _ => $"Formato {extension} no soportado."
+                ".doc" => Loc.T("Los .doc antiguos no se pueden leer. Ábrelo en Word y guárdalo como .docx."),
+                ".xls" => Loc.T("Los .xls antiguos no se pueden leer. Guárdalo como .xlsx."),
+                ".ppt" or ".pptx" => Loc.T("PowerPoint todavía no está soportado."),
+                ".html" or ".htm" => Loc.T("HTML está soportado como salida, no como entrada."),
+                _ => Loc.F("Formato {0} no soportado.", extension)
             };
         }
 

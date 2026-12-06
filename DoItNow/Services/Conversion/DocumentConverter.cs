@@ -7,6 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using DoItNow.Localization;
 using Markdig;
 
 namespace DoItNow.Services.Conversion
@@ -49,13 +50,13 @@ namespace DoItNow.Services.Conversion
                 }
                 catch (Exception ex)
                 {
-                    throw new InvalidOperationException($"No se pudo leer el archivo: {ex.Message}", ex);
+                    throw new InvalidOperationException(Loc.F("No se pudo leer el archivo: {0}", ex.Message), ex);
                 }
 
                 if (string.IsNullOrWhiteSpace(content))
                     throw new InvalidOperationException(kind == DocumentKind.Pdf
-                        ? "El PDF no tiene texto seleccionable. Si es un escaneo, necesita OCR y todavía no está soportado."
-                        : "El archivo no contiene texto que se pueda convertir.");
+                        ? Loc.T("El PDF no tiene texto seleccionable. Si es un escaneo, necesita OCR y todavía no está soportado.")
+                        : Loc.T("El archivo no contiene texto que se pueda convertir."));
 
                 var folder = string.IsNullOrWhiteSpace(outputFolder)
                     ? Path.GetDirectoryName(inputPath) ?? Environment.CurrentDirectory
@@ -100,7 +101,8 @@ namespace DoItNow.Services.Conversion
                 (DocumentKind.Text, "html") => HtmlResult(TextFileReader.Read(path), asMarkdown: false),
 
                 _ => throw new NotSupportedException(
-                    $"La conversión {DocumentFormats.Label(kind)} → {targetKey.ToUpperInvariant()} no está disponible.")
+                    Loc.F("La conversión {0} → {1} no está disponible.",
+                        DocumentFormats.Label(kind), targetKey.ToUpperInvariant()))
             };
         }
 

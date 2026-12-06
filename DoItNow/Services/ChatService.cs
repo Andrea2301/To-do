@@ -60,8 +60,7 @@ namespace DoItNow.Services
 
         /// <summary>
         /// Crea (una sola vez) una conversación de ejemplo para demos y capturas.
-        /// No borra el historial real del usuario.
-        /// </summary>
+        /// No borra el historial real del usuario. soft delete
         public async Task EnsureDemoConversationAsync()
         {
             const string title = "Demo — Planificación con IA";

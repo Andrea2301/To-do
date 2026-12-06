@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Services.Backup;
 using System;
 using System.Net.Http;
@@ -75,7 +76,7 @@ namespace DoItNow.Services.Drive
             if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
             {
                 throw new InvalidOperationException(
-                    "Primero guarda el Client ID y el Client Secret de Google.");
+                    Loc.T("Primero guarda el Client ID y el Client Secret de Google."));
             }
 
             var token = await _auth.AuthorizeInteractiveAsync(
@@ -84,8 +85,8 @@ namespace DoItNow.Services.Drive
             if (string.IsNullOrWhiteSpace(token.RefreshToken))
             {
                 throw new InvalidOperationException(
-                    "Google no devolvió un refresh token. Quita el acceso de la app en tu cuenta " +
-                    "de Google y vuelve a conectar para forzar el consentimiento.");
+                    Loc.T("Google no devolvió un refresh token. Quita el acceso de la app en tu cuenta " +
+                           "de Google y vuelve a conectar para forzar el consentimiento."));
             }
 
             await _settings.SetSettingAsync(
@@ -106,7 +107,7 @@ namespace DoItNow.Services.Drive
             if (!await IsConnectedAsync())
             {
                 throw new InvalidOperationException(
-                    "Conecta tu cuenta de Google antes de usar los respaldos.");
+                    Loc.T("Conecta tu cuenta de Google antes de usar los respaldos."));
             }
 
             return new GoogleDriveClient(_http, GetAccessTokenAsync, () => _token = null);
@@ -124,7 +125,7 @@ namespace DoItNow.Services.Drive
             if (string.IsNullOrWhiteSpace(refreshToken))
             {
                 throw new InvalidOperationException(
-                    "La sesión de Google no está activa. Vuelve a conectar la cuenta.");
+                    Loc.T("La sesión de Google no está activa. Vuelve a conectar la cuenta."));
             }
 
             GoogleToken token;
@@ -137,7 +138,7 @@ namespace DoItNow.Services.Drive
             {
                 await DisconnectAsync();
                 throw new InvalidOperationException(
-                    "La sesión de Google expiró o fue revocada. Vuelve a conectar la cuenta.");
+                    Loc.T("La sesión de Google expiró o fue revocada. Vuelve a conectar la cuenta."));
             }
 
             if (!string.IsNullOrWhiteSpace(token.RefreshToken))

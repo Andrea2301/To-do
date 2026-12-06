@@ -5,7 +5,8 @@
         xmlns:vm="clr-namespace:DoItNow.ViewModels"
         xmlns:conv="clr-namespace:DoItNow.Converters"
         xmlns:views="clr-namespace:DoItNow.Views"
-        Title="DoItNow - TimeFrame" Height="780" Width="1280"
+        xmlns:loc="clr-namespace:DoItNow.Localization"
+        loc:Loc.Title="DoItNow - TimeFrame" Height="780" Width="1280"
         Icon="pack://application:,,,/Assets/DoItNow.ico"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -25,8 +26,10 @@
         <conv:BoolToStrikethroughConverter x:Key="Strikethrough"/>
         <conv:BoolToOpacityConverter x:Key="CompletedOpacity"/>
         <conv:PriorityToLabelConverter x:Key="PriorityLabel"/>
+        <conv:PriorityToTooltipConverter x:Key="PriorityTooltip"/>
         <conv:StringEqualsToBoolConverter x:Key="StrEqBool"/>
         <conv:IntToVisibilityConverter x:Key="IntToVis"/>
+        <conv:IntZeroToVisibilityConverter x:Key="IntZeroToVis"/>
         <conv:StringNotEmptyToVisibilityConverter x:Key="StringNotEmptyToVis"/>
         <conv:PriorityToCardBrushConverter x:Key="PriorityCardBrush"/>
         <conv:PriorityToCardForegroundConverter x:Key="PriorityCardFg"/>
@@ -445,12 +448,12 @@
                               Width="140" Margin="0,0,12,0"
                               ItemsSource="{Binding AvailableThemes}"
                               SelectedItem="{Binding SelectedTheme, Mode=TwoWay}"
-                              DisplayMemberPath="DisplayName"
-                              ToolTip="Cambiar el tema de la aplicación"/>
+                              DisplayMemberPath="LocalizedDisplayName"
+                              loc:Loc.Tip="Cambiar el tema de la aplicación"/>
 
                     <!-- Notification Bell -->
                     <Border Width="32" Height="32" CornerRadius="16" Background="{DynamicResource BellBrush}"
-                            Margin="0,0,10,0" Cursor="Hand" ToolTip="Notificaciones"
+                            Margin="0,0,10,0" Cursor="Hand" loc:Loc.Tip="Notificaciones"
                             MouseLeftButtonUp="BellButton_Click">
                         <TextBlock Text="🔔" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
@@ -467,15 +470,15 @@
 
                     <!-- Window Controls (Minimize, Maximize & Close) -->
                     <Button Click="MinimizeButton_Click" Style="{StaticResource SmallCircleButton}"
-                            ToolTip="Minimizar" Margin="0,0,6,0">
+                            loc:Loc.Tip="Minimizar" Margin="0,0,6,0">
                         <TextBlock Text="—" FontSize="11" FontWeight="Bold" Foreground="White"/>
                     </Button>
                     <Button x:Name="MaximizeBtn" Click="MaximizeButton_Click" Style="{StaticResource SmallCircleButton}"
-                            ToolTip="Maximizar / Restaurar" Margin="0,0,6,0">
+                            loc:Loc.Tip="Maximizar / Restaurar" Margin="0,0,6,0">
                         <TextBlock x:Name="MaximizeIcon" Text="◻" FontSize="11" FontWeight="Bold" Foreground="White"/>
                     </Button>
                     <Button Click="CloseButton_Click" Style="{StaticResource SmallCircleButton}"
-                            ToolTip="Cerrar">
+                            loc:Loc.Tip="Cerrar">
                         <TextBlock Text="✕" FontSize="10" FontWeight="Bold" Foreground="White"/>
                     </Button>
                 </StackPanel>
@@ -505,49 +508,49 @@
                         <!-- 1. Home / Dashboard -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Dashboard'}"
-                                Command="{Binding NavigateToDashboardCommand}" ToolTip="Dashboard">
+                                Command="{Binding NavigateToDashboardCommand}" loc:Loc.Tip="Dashboard">
                             <fa:IconImage Icon="Home" Width="17" Height="17" Foreground="White"/>
                         </Button>
 
                         <!-- 2. Tasks List -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Tasks'}"
-                                Command="{Binding NavigateToTasksCommand}" ToolTip="Mis Tareas">
+                                Command="{Binding NavigateToTasksCommand}" loc:Loc.Tip="Mis Tareas">
                             <fa:IconImage Icon="ListCheck" Width="17" Height="17" Foreground="{DynamicResource RailIconBrush}"/>
                         </Button>
 
                         <!-- 3. Notas de código -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Notes'}"
-                                Command="{Binding NavigateToNotesCommand}" ToolTip="Notas de código">
+                                Command="{Binding NavigateToNotesCommand}" loc:Loc.Tip="Notas de código">
                             <fa:IconImage Icon="Code" Width="17" Height="17" Foreground="{DynamicResource RailIconBrush}"/>
                         </Button>
 
                         <!-- 4. Bóveda de claves -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Vault'}"
-                                Command="{Binding NavigateToVaultCommand}" ToolTip="Bóveda de claves">
+                                Command="{Binding NavigateToVaultCommand}" loc:Loc.Tip="Bóveda de claves">
                             <fa:IconImage Icon="Key" Width="17" Height="17" Foreground="{DynamicResource AccentBrush}"/>
                         </Button>
 
                         <!-- 5. Asistente IA (chat + documentos) -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Ai'}"
-                                Command="{Binding NavigateToAiCommand}" ToolTip="Asistente IA">
+                                Command="{Binding NavigateToAiCommand}" loc:Loc.Tip="Asistente IA">
                             <fa:IconImage Icon="Robot" Width="17" Height="17" Foreground="{DynamicResource AccentBrush}"/>
                         </Button>
 
                         <!-- 6. Settings -->
                         <Button Style="{StaticResource RailCircleButton}"
                                 Background="{Binding ActiveSection, Converter={StaticResource StrEqBrush}, ConverterParameter='Settings'}"
-                                Command="{Binding NavigateToSettingsCommand}" ToolTip="Configuración">
+                                Command="{Binding NavigateToSettingsCommand}" loc:Loc.Tip="Configuración">
                             <fa:IconImage Icon="Cog" Width="17" Height="17" Foreground="{DynamicResource RailIconBrush}"/>
                         </Button>
                     </StackPanel>
 
                     <!-- Bottom: Logout -->
                     <Button Grid.Row="2" Style="{StaticResource RailCircleButton}"
-                            Click="LogoutButton_Click" ToolTip="Cerrar sesión"
+                            Click="LogoutButton_Click" loc:Loc.Tip="Cerrar sesión"
                             AutomationProperties.Name="Cerrar sesión" VerticalAlignment="Bottom">
                         <fa:IconImage Icon="SignOutAlt" Width="17" Height="17" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </Button>
@@ -599,7 +602,7 @@
                                 <StackPanel>
                                     <!-- Card Header -->
                                     <Grid Margin="0,0,0,10">
-                                        <TextBlock Text="Agenda del día" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock loc:Loc.Tr="Agenda del día" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="10" Padding="8,3">
                                             <TextBlock Text="{Binding Tasks.FilteredTasks.Count, Converter={StaticResource Pluralize}, ConverterParameter='tarea|tareas'}"
                                                        FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedStrongBrush}"/>
@@ -647,9 +650,9 @@
                                     <!-- Empty state -->
                                     <StackPanel Visibility="{Binding Tasks.HasFilteredTasks, Converter={StaticResource InvBoolToVis}}"
                                                 Margin="0,8,0,2">
-                                        <TextBlock Text="Sin tareas para este día" FontSize="12" FontWeight="SemiBold"
+                                        <TextBlock loc:Loc.Tr="Sin tareas para este día" FontSize="12" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextSecondaryBrush}"/>
-                                        <TextBlock Text="Aprovecha el espacio para planificar o disfrutar el descanso."
+                                        <TextBlock loc:Loc.Tr="Aprovecha el espacio para planificar o disfrutar el descanso."
                                                    FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                                    TextWrapping="Wrap" Margin="0,2,0,0"/>
                                     </StackPanel>
@@ -660,17 +663,17 @@
                             <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="18" Padding="14,12">
                                 <StackPanel>
                                     <Grid Margin="0,0,0,8">
-                                        <TextBlock Text="Filtros rápidos" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                        <TextBlock loc:Loc.Tr="Filtros rápidos" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         <Button Command="{Binding Tasks.ShowAddTaskCommand}"
                                                 Style="{StaticResource DarkPillButton}"
-                                                Content="+ Nueva" FontSize="10" Padding="10,4" HorizontalAlignment="Right"/>
+                                                loc:Loc.Content="+ Nueva" FontSize="10" Padding="10,4" HorizontalAlignment="Right"/>
                                     </Grid>
                                     <WrapPanel Margin="0,2,0,0">
                                         <Button Command="{Binding Tasks.FilterByCategoryCommand}" CommandParameter="Work"
                                                 Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="0" Margin="0,0,6,4">
                                             <Border Background="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterBg}, ConverterParameter='Work'}"
                                                     CornerRadius="10" Padding="7,3">
-                                                <TextBlock Text="💼 Trabajo" FontSize="11" FontWeight="SemiBold"
+                                                <TextBlock loc:Loc.Tr="💼 Trabajo" FontSize="11" FontWeight="SemiBold"
                                                            Foreground="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterFg}, ConverterParameter='Work'}"/>
                                             </Border>
                                         </Button>
@@ -678,7 +681,7 @@
                                                 Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="0" Margin="0,0,6,4">
                                             <Border Background="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterBg}, ConverterParameter='Health'}"
                                                     CornerRadius="10" Padding="7,3">
-                                                <TextBlock Text="💪 Salud" FontSize="11" FontWeight="SemiBold"
+                                                <TextBlock loc:Loc.Tr="💪 Salud" FontSize="11" FontWeight="SemiBold"
                                                            Foreground="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterFg}, ConverterParameter='Health'}"/>
                                             </Border>
                                         </Button>
@@ -686,7 +689,7 @@
                                                 Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="0" Margin="0,0,6,4">
                                             <Border Background="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterBg}, ConverterParameter='Study'}"
                                                     CornerRadius="10" Padding="7,3">
-                                                <TextBlock Text="📚 Estudio" FontSize="11" FontWeight="SemiBold"
+                                                <TextBlock loc:Loc.Tr="📚 Estudio" FontSize="11" FontWeight="SemiBold"
                                                            Foreground="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterFg}, ConverterParameter='Study'}"/>
                                             </Border>
                                         </Button>
@@ -694,7 +697,7 @@
                                                 Background="Transparent" BorderThickness="0" Cursor="Hand" Padding="0" Margin="0,0,0,4">
                                             <Border Background="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterBg}, ConverterParameter='All'}"
                                                     CornerRadius="10" Padding="7,3">
-                                                <TextBlock Text="✨ Todas" FontSize="11" FontWeight="SemiBold"
+                                                <TextBlock loc:Loc.Tr="✨ Todas" FontSize="11" FontWeight="SemiBold"
                                                            Foreground="{Binding Tasks.SelectedCategoryFilter, Converter={StaticResource CatFilterFg}, ConverterParameter='All'}"/>
                                             </Border>
                                         </Button>
@@ -726,27 +729,27 @@
 
                         <!-- Stat 1: Pendientes -->
                         <StackPanel Grid.Column="1" Margin="0,0,26,0" VerticalAlignment="Center">
-                            <TextBlock Text="PENDIENTES" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
+                            <TextBlock loc:Loc.Tr="PENDIENTES" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Dashboard.PendingCount}"
                                            FontSize="22" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI"/>
-                                <TextBlock Text=" tareas" FontSize="11" Foreground="{DynamicResource HeaderTextBrush}" VerticalAlignment="Bottom" Margin="4,0,0,3"/>
+                                <TextBlock loc:Loc.Tr=" tareas" FontSize="11" Foreground="{DynamicResource HeaderTextBrush}" VerticalAlignment="Bottom" Margin="4,0,0,3"/>
                             </StackPanel>
                         </StackPanel>
 
                         <!-- Stat 2: Completadas hoy -->
                         <StackPanel Grid.Column="2" Margin="0,0,26,0" VerticalAlignment="Center">
-                            <TextBlock Text="COMPLETADAS HOY" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
+                            <TextBlock loc:Loc.Tr="COMPLETADAS HOY" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Dashboard.CompletedToday}"
                                            FontSize="22" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI"/>
-                                <TextBlock Text=" hechas" FontSize="11" Foreground="{DynamicResource HeaderTextBrush}" VerticalAlignment="Bottom" Margin="4,0,0,3"/>
+                                <TextBlock loc:Loc.Tr=" hechas" FontSize="11" Foreground="{DynamicResource HeaderTextBrush}" VerticalAlignment="Bottom" Margin="4,0,0,3"/>
                             </StackPanel>
                         </StackPanel>
 
                         <!-- Stat 3: Progreso + barra animada -->
                         <StackPanel Grid.Column="3" Margin="0,0,24,0" VerticalAlignment="Center" MinWidth="92">
-                            <TextBlock Text="PROGRESO" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
+                            <TextBlock loc:Loc.Tr="PROGRESO" FontSize="9" FontWeight="SemiBold" Foreground="{DynamicResource StatLabelBrush}" FontFamily="Segoe UI"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding Dashboard.CompletionPercentage}"
                                            FontSize="22" FontWeight="Bold" Foreground="White" FontFamily="Segoe UI"/>
@@ -761,7 +764,7 @@
                         <Button Grid.Column="4"
                                 Command="{Binding NewTaskCommand}"
                                 Style="{StaticResource DarkPillButton}"
-                                Content="+ Nueva tarea"
+                                loc:Loc.Content="+ Nueva tarea"
                                 VerticalAlignment="Center"/>
                     </Grid>
 
@@ -789,7 +792,7 @@
                                     <Grid Width="170" Margin="18,0,0,0">
                                         <TextBox Text="{Binding Tasks.SearchText, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource CleanTextBox}"
-                                                 ToolTip="Buscar tareas..."/>
+                                                 loc:Loc.Tip="Buscar tareas..."/>
                                         <StackPanel Orientation="Horizontal" Margin="11,0,0,0"
                                                     VerticalAlignment="Center" IsHitTestVisible="False">
                                             <StackPanel.Style>
@@ -805,7 +808,7 @@
                                             <fa:IconImage Icon="Search" Width="10" Height="10"
                                                           Foreground="{DynamicResource TextMutedBrush}"
                                                           VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="Buscar tareas..." FontSize="12"
+                                            <TextBlock loc:Loc.Tr="Buscar tareas..." FontSize="12"
                                                        Foreground="{DynamicResource TextMutedBrush}"/>
                                         </StackPanel>
                                     </Grid>
@@ -814,7 +817,7 @@
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                     <Button Command="{Binding GoToTodayCommand}" Background="Transparent" BorderThickness="0" Cursor="Hand">
                                         <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="12" Padding="12,5" Margin="0,0,8,0">
-                                            <TextBlock Text="Hoy" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <TextBlock loc:Loc.Tr="Hoy" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                         </Border>
                                     </Button>
                                     <Button Command="{Binding PreviousDayCommand}" Style="{StaticResource SmallCircleButton}" Width="26" Height="26" Background="{DynamicResource SurfaceMutedBrush}" Margin="0,0,4,0">
@@ -841,21 +844,21 @@
                                     <Button Grid.Column="3" HorizontalAlignment="Right" VerticalAlignment="Top"
                                             Command="{Binding Tasks.CancelEditCommand}"
                                             Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                            ToolTip="Ocultar formulario" Margin="0,-4,-4,0">
+                                            loc:Loc.Tip="Ocultar formulario" Margin="0,-4,-4,0">
                                         <TextBlock Text="✕" FontSize="10" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextMutedBrush}"/>
                                     </Button>
 
                                     <!-- Title Input -->
                                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                        <TextBlock Text="NUEVA ACTIVIDAD / TAREA" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock loc:Loc.Tr="NUEVA ACTIVIDAD / TAREA" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                         <TextBox Text="{Binding Tasks.NewTitle, UpdateSourceTrigger=PropertyChanged}"
                                                  Style="{StaticResource CleanTextBox}"/>
                                     </StackPanel>
 
                                     <!-- Priority Selector -->
                                     <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                        <TextBlock Text="PRIORIDAD / COLOR" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock loc:Loc.Tr="PRIORIDAD / COLOR" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                         <ComboBox ItemsSource="{Binding Tasks.Priorities}"
                                                   SelectedItem="{Binding Tasks.NewPriority}"
                                                   Style="{StaticResource CleanComboBox}">
@@ -869,7 +872,7 @@
 
                                     <!-- Category Selector -->
                                     <StackPanel Grid.Column="2" Margin="0,0,10,0">
-                                        <TextBlock Text="CATEGORÍA" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                        <TextBlock loc:Loc.Tr="CATEGORÍA" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                         <ComboBox ItemsSource="{Binding Tasks.Categories}"
                                                   SelectedItem="{Binding Tasks.NewCategory}"
                                                   Style="{StaticResource CleanComboBox}">
@@ -886,15 +889,15 @@
                                         <Button Command="{Binding Tasks.AddTaskCommand}"
                                                 Visibility="{Binding Tasks.IsEditing, Converter={StaticResource InvBoolToVis}}"
                                                 Style="{StaticResource DarkPillButton}"
-                                                Content="➕ Guardar" Height="32" Padding="14,4"/>
+                                                loc:Loc.Content="➕ Guardar" Height="32" Padding="14,4"/>
                                         <Button Command="{Binding Tasks.SaveEditCommand}"
                                                 Visibility="{Binding Tasks.IsEditing, Converter={StaticResource BoolToVis}}"
                                                 Style="{StaticResource DarkPillButton}"
-                                                Content="💾 Guardar" Height="32" Padding="14,4" Margin="0,0,4,0"/>
+                                                loc:Loc.Content="💾 Guardar" Height="32" Padding="14,4" Margin="0,0,4,0"/>
                                         <Button Command="{Binding Tasks.CancelEditCommand}"
                                                 Visibility="{Binding Tasks.IsEditing, Converter={StaticResource BoolToVis}}"
                                                 Style="{StaticResource SmallCircleButton}"
-                                                ToolTip="Cancelar" Height="32" Width="32">
+                                                loc:Loc.Tip="Cancelar" Height="32" Width="32">
                                             <TextBlock Text="✕" FontSize="11" Foreground="White"/>
                                         </Button>
                                     </StackPanel>
@@ -917,7 +920,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                        <TextBlock Text="SEMANA" FontSize="8" FontWeight="Bold"
+                                        <TextBlock loc:Loc.Tr="SEMANA" FontSize="8" FontWeight="Bold"
                                                    Foreground="{DynamicResource TextSubtleBrush}"/>
                                         <TextBlock Text="{Binding WeekRangeLabel}" FontSize="10" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource TextMutedStrongBrush}" Margin="0,1,0,0"/>
@@ -959,7 +962,7 @@
                                         <Grid Grid.Row="0" Margin="0,0,0,8">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Ellipse Width="7" Height="7" Fill="{DynamicResource TimelineDotBrush}" Margin="0,0,8,0"/>
-                                                <TextBlock Text="PLAN DEL DÍA" FontSize="10" FontWeight="Bold"
+                                                <TextBlock loc:Loc.Tr="PLAN DEL DÍA" FontSize="10" FontWeight="Bold"
                                                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                             <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceMutedBrush}"
@@ -1017,7 +1020,7 @@
                                                                             CommandParameter="{Binding}"
                                                                             HorizontalAlignment="Left" Background="Transparent"
                                                                             BorderThickness="0" Cursor="Hand">
-                                                                        <TextBlock Text="✓ Hecho" FontSize="9" FontWeight="SemiBold"
+                                                                        <TextBlock loc:Loc.Tr="✓ Hecho" FontSize="9" FontWeight="SemiBold"
                                                                                    Foreground="{Binding Priority, Converter={StaticResource PriorityCardFg}}"/>
                                                                     </Button>
                                                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -1025,14 +1028,14 @@
                                                                                     RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                 CommandParameter="{Binding}"
                                                                                 Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                                                ToolTip="Editar" Margin="0,0,4,0">
+                                                                                loc:Loc.Tip="Editar" Margin="0,0,4,0">
                                                                             <TextBlock Text="✏️" FontSize="9"/>
                                                                         </Button>
                                                                         <Button Command="{Binding DataContext.Tasks.DeleteTaskCommand,
                                                                                     RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                 CommandParameter="{Binding}"
                                                                                 Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                                                ToolTip="Eliminar">
+                                                                                loc:Loc.Tip="Eliminar">
                                                                             <TextBlock Text="🗑" FontSize="10"/>
                                                                         </Button>
                                                                     </StackPanel>
@@ -1049,9 +1052,9 @@
                                                     Visibility="{Binding Tasks.HasFilteredTasks, Converter={StaticResource InvBoolToVis}}"
                                                     Margin="0,18,0,18">
                                             <TextBlock Text="🌿" FontSize="26" HorizontalAlignment="Center" Margin="0,0,0,6"/>
-                                            <TextBlock Text="Día despejado" FontSize="13" FontWeight="Bold"
+                                            <TextBlock loc:Loc.Tr="Día despejado" FontSize="13" FontWeight="Bold"
                                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"/>
-                                            <TextBlock Text="No hay tareas programadas para este día."
+                                            <TextBlock loc:Loc.Tr="No hay tareas programadas para este día."
                                                        FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                         </StackPanel>
@@ -1069,7 +1072,7 @@
                                         <Grid Grid.Row="0" Margin="0,0,0,8">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                                 <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
-                                                <TextBlock Text="PRÓXIMAS" FontSize="10" FontWeight="Bold"
+                                                <TextBlock loc:Loc.Tr="PRÓXIMAS" FontSize="10" FontWeight="Bold"
                                                            Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                             </StackPanel>
                                             <Border HorizontalAlignment="Right" Background="{DynamicResource SurfaceMutedBrush}"
@@ -1092,9 +1095,9 @@
                                             <fa:IconImage Icon="Leaf" Width="22" Height="22"
                                                           Foreground="{DynamicResource TextSubtleBrush}"
                                                           HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                                            <TextBlock Text="Sin pendientes próximos" FontSize="12" FontWeight="SemiBold"
+                                            <TextBlock loc:Loc.Tr="Sin pendientes próximos" FontSize="12" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
-                                            <TextBlock Text="Tu agenda está al día." FontSize="10"
+                                            <TextBlock loc:Loc.Tr="Tu agenda está al día." FontSize="10"
                                                        Foreground="{DynamicResource TextMutedBrush}"
                                                        HorizontalAlignment="Center" Margin="0,2,0,0"/>
                                         </StackPanel>
@@ -1128,7 +1131,7 @@
                             <StackPanel Grid.Column="0" VerticalAlignment="Center">
                                 <StackPanel Orientation="Horizontal">
                                     <fa:IconImage Icon="ListCheck" Width="20" Height="20" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,8,0"/>
-                                    <TextBlock Text="Mis Tareas" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock loc:Loc.Tr="Mis Tareas" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                     <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="9" Padding="8,2"
                                             Margin="10,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding Tasks.FilteredTasks.Count, Converter={StaticResource Pluralize}, ConverterParameter='tarea|tareas'}"
@@ -1136,7 +1139,7 @@
                                                    Foreground="{DynamicResource TextMutedStrongBrush}"/>
                                     </Border>
                                 </StackPanel>
-                                <TextBlock Text="Busca, filtra y organiza tus actividades."
+                                <TextBlock loc:Loc.Tr="Busca, filtra y organiza tus actividades."
                                            FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="28,2,0,0"/>
                             </StackPanel>
 
@@ -1145,7 +1148,7 @@
                                 <Grid Width="210">
                                     <TextBox Text="{Binding Tasks.SearchText, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource CleanTextBox}"
-                                             Padding="12,7" ToolTip="Buscar tareas por título o descripción..."/>
+                                             Padding="12,7" loc:Loc.Tip="Buscar tareas por título o descripción..."/>
                                     <StackPanel Orientation="Horizontal" Margin="12,0,0,0"
                                                 VerticalAlignment="Center" IsHitTestVisible="False">
                                         <StackPanel.Style>
@@ -1161,7 +1164,7 @@
                                         <fa:IconImage Icon="Search" Width="11" Height="11"
                                                       Foreground="{DynamicResource TextMutedBrush}"
                                                       VerticalAlignment="Center" Margin="0,0,7,0"/>
-                                        <TextBlock Text="Buscar tareas..." FontSize="12"
+                                        <TextBlock loc:Loc.Tr="Buscar tareas..." FontSize="12"
                                                    Foreground="{DynamicResource TextMutedBrush}"/>
                                     </StackPanel>
                                 </Grid>
@@ -1170,7 +1173,7 @@
                                           ItemsSource="{Binding Tasks.CategoryFilterOptions}"
                                           SelectedItem="{Binding Tasks.SelectedCategoryOption, Mode=TwoWay}"
                                           Style="{StaticResource CleanComboBox}"
-                                          ToolTip="Filtrar tareas por categoría">
+                                          loc:Loc.Tip="Filtrar tareas por categoría">
                                     <ComboBox.ItemTemplate>
                                         <DataTemplate>
                                             <TextBlock Text="{Binding Label}" FontSize="12"
@@ -1182,9 +1185,45 @@
 
                             <!-- Botones de Acción -->
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Selector de vista: tablero o tarjetas -->
+                                <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="12"
+                                        Padding="3" Margin="0,0,10,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Command="{Binding Tasks.SetViewModeCommand}" CommandParameter="Board"
+                                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                loc:Loc.Tip="Vista de tablero">
+                                            <Border Background="{Binding Tasks.ViewMode, Converter={StaticResource StrEqBrush}, ConverterParameter='Board'}"
+                                                    CornerRadius="9" Padding="12,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconImage Icon="TableColumns" Width="12" Height="12"
+                                                                  Foreground="{Binding Tasks.ViewMode, Converter={StaticResource StrEqFg}, ConverterParameter='Board'}"
+                                                                  Margin="0,0,6,0"/>
+                                                    <TextBlock loc:Loc.Tr="Tablero" FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{Binding Tasks.ViewMode, Converter={StaticResource StrEqFg}, ConverterParameter='Board'}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Button>
+
+                                        <Button Command="{Binding Tasks.SetViewModeCommand}" CommandParameter="List"
+                                                Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                loc:Loc.Tip="Vista de tarjetas">
+                                            <Border Background="{Binding Tasks.ViewMode, Converter={StaticResource StrEqBrush}, ConverterParameter='List'}"
+                                                    CornerRadius="9" Padding="12,6">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <fa:IconImage Icon="TableCells" Width="12" Height="12"
+                                                                  Foreground="{Binding Tasks.ViewMode, Converter={StaticResource StrEqFg}, ConverterParameter='List'}"
+                                                                  Margin="0,0,6,0"/>
+                                                    <TextBlock loc:Loc.Tr="Tarjetas" FontSize="11" FontWeight="SemiBold"
+                                                               Foreground="{Binding Tasks.ViewMode, Converter={StaticResource StrEqFg}, ConverterParameter='List'}"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+
                                 <Button Command="{Binding Tasks.ShowAddTaskCommand}"
                                         Style="{StaticResource DarkPillButton}"
-                                        Content="+ Nueva Tarea" Padding="14,8"/>
+                                        loc:Loc.Content="+ Nueva Tarea" Padding="14,8"/>
                             </StackPanel>
                         </Grid>
 
@@ -1201,14 +1240,14 @@
                                 </Grid.ColumnDefinitions>
 
                                 <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                                    <TextBlock Text="NUEVA ACTIVIDAD / TAREA" FontSize="9" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="NUEVA ACTIVIDAD / TAREA" FontSize="9" FontWeight="Bold"
                                                Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                     <TextBox Text="{Binding Tasks.NewTitle, UpdateSourceTrigger=PropertyChanged}"
                                              Style="{StaticResource CleanTextBox}"/>
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="1" Margin="0,0,10,0">
-                                    <TextBlock Text="PRIORIDAD / COLOR" FontSize="9" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="PRIORIDAD / COLOR" FontSize="9" FontWeight="Bold"
                                                Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                     <ComboBox ItemsSource="{Binding Tasks.Priorities}"
                                               SelectedItem="{Binding Tasks.NewPriority}"
@@ -1222,7 +1261,7 @@
                                 </StackPanel>
 
                                 <StackPanel Grid.Column="2" Margin="0,0,10,0">
-                                    <TextBlock Text="CATEGORÍA" FontSize="9" FontWeight="Bold"
+                                    <TextBlock loc:Loc.Tr="CATEGORÍA" FontSize="9" FontWeight="Bold"
                                                Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                     <ComboBox ItemsSource="{Binding Tasks.Categories}"
                                               SelectedItem="{Binding Tasks.NewCategory}"
@@ -1244,7 +1283,7 @@
                                             <fa:IconImage Icon="Plus" Width="11" Height="11"
                                                           Foreground="{DynamicResource TextOnDarkBrush}"
                                                           Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Guardar" VerticalAlignment="Center"
+                                            <TextBlock loc:Loc.Tr="Guardar" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource TextOnDarkBrush}"/>
                                         </StackPanel>
                                     </Button>
@@ -1256,13 +1295,13 @@
                                             <fa:IconImage Icon="Check" Width="11" Height="11"
                                                           Foreground="{DynamicResource TextOnDarkBrush}"
                                                           Margin="0,0,6,0" VerticalAlignment="Center"/>
-                                            <TextBlock Text="Guardar" VerticalAlignment="Center"
+                                            <TextBlock loc:Loc.Tr="Guardar" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource TextOnDarkBrush}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Command="{Binding Tasks.CancelEditCommand}"
                                             Style="{StaticResource SmallCircleButton}"
-                                            ToolTip="Ocultar formulario" Height="32" Width="32" Margin="6,0,0,0">
+                                            loc:Loc.Tip="Ocultar formulario" Height="32" Width="32" Margin="6,0,0,0">
                                         <fa:IconImage Icon="Xmark" Width="11" Height="11"
                                                       Foreground="{DynamicResource TextOnDarkBrush}"/>
                                     </Button>
@@ -1270,8 +1309,14 @@
                             </Grid>
                         </Border>
 
+                        <!-- Contenedor de vistas: Tablero o Tarjetas -->
+                        <Grid Grid.Row="2">
+
+                        <!-- Vista de tarjetas -->
+                        <Grid Visibility="{Binding Tasks.ViewMode, Converter={StaticResource StrEqVis}, ConverterParameter='List'}">
+
                         <!-- Lista de Tareas Filtradas -->
-                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto"
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"
                                       HorizontalScrollBarVisibility="Disabled">
                             <ItemsControl ItemsSource="{Binding Tasks.FilteredTasks}">
                                 <ItemsControl.ItemsPanel>
@@ -1287,7 +1332,7 @@
                                                 BorderBrush="{DynamicResource BorderSoftBrush}"
                                                 BorderThickness="1"
                                                 Style="{StaticResource HoverLiftCard}"
-                                                ToolTip="{Binding Priority, Converter={StaticResource PriorityLabel}, StringFormat='Prioridad {0}'}">
+                                                ToolTip="{Binding Priority, Converter={StaticResource PriorityTooltip}}">
                                             <Border.Effect>
                                                 <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.05"
                                                                   Color="{DynamicResource CardShadowColor}"/>
@@ -1325,7 +1370,7 @@
                                                                 CommandParameter="{Binding}"
                                                                 Background="Transparent" BorderThickness="0" Padding="0"
                                                                 Cursor="Hand" Margin="0,0,8,0"
-                                                                ToolTip="Marcar como completada">
+                                                                loc:Loc.Tip="Marcar como completada">
                                                             <Border Width="19" Height="19" CornerRadius="9.5" BorderThickness="1.5">
                                                                 <Border.Style>
                                                                     <Style TargetType="Border">
@@ -1353,7 +1398,7 @@
                                                                         RelativeSource={RelativeSource AncestorType=Window}}"
                                                                     CommandParameter="{Binding}"
                                                                     Style="{StaticResource TaskTileAction}"
-                                                                    ToolTip="Editar tarea">
+                                                                    loc:Loc.Tip="Editar tarea">
                                                                 <fa:IconImage Icon="PenToSquare" Width="12" Height="12"
                                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
                                                             </Button>
@@ -1361,7 +1406,7 @@
                                                                         RelativeSource={RelativeSource AncestorType=Window}}"
                                                                     CommandParameter="{Binding}"
                                                                     Style="{StaticResource TaskTileAction}"
-                                                                    ToolTip="Eliminar tarea">
+                                                                    loc:Loc.Tip="Eliminar tarea">
                                                                 <fa:IconImage Icon="TrashCan" Width="12" Height="12"
                                                                               Foreground="{DynamicResource DangerTextBrush}"/>
                                                             </Button>
@@ -1419,16 +1464,328 @@
                         </ScrollViewer>
 
                         <!-- Estado vacío de la lista -->
-                        <StackPanel Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center"
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
                                     Visibility="{Binding Tasks.HasFilteredTasks, Converter={StaticResource InvBoolToVis}}"
                                     Margin="0,20,0,20">
                             <TextBlock Text="🍃" FontSize="30" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                            <TextBlock Text="No hay tareas con estos filtros" FontSize="15" FontWeight="Bold"
+                            <TextBlock loc:Loc.Tr="No hay tareas con estos filtros" FontSize="15" FontWeight="Bold"
                                        Foreground="{DynamicResource TextStrongBrush}" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Prueba otra categoría o crea una nueva tarea."
+                            <TextBlock loc:Loc.Tr="Prueba otra categoría o crea una nueva tarea."
                                        FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                        HorizontalAlignment="Center" Margin="0,3,0,0"/>
                         </StackPanel>
+
+                        </Grid><!-- /Vista de tarjetas -->
+
+                        <!-- Vista de tablero por estado -->
+                        <Grid Visibility="{Binding Tasks.ViewMode, Converter={StaticResource StrEqVis}, ConverterParameter='Board'}">
+                            <Grid Margin="-6,0">
+                                <ItemsControl ItemsSource="{Binding Tasks.BoardColumns}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="3"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="6,0" Padding="10"
+                                                    CornerRadius="16"
+                                                    AllowDrop="True"
+                                                    DragEnter="BoardColumn_DragEnter"
+                                                    DragOver="BoardColumn_DragOver"
+                                                    DragLeave="BoardColumn_DragLeave"
+                                                    Drop="BoardColumn_Drop">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderSoftBrush}"/>
+                                                        <Setter Property="BorderThickness" Value="1"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                                                                <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Grid>
+                                                    <Grid.RowDefinitions>
+                                                        <RowDefinition Height="Auto"/>
+                                                        <RowDefinition Height="*"/>
+                                                        <RowDefinition Height="Auto"/>
+                                                    </Grid.RowDefinitions>
+
+                                                    <!-- Cabecera de la columna -->
+                                                    <Grid Grid.Row="0" Margin="2,0,2,10">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <Border Grid.Column="0" Width="8" Height="8"
+                                                                CornerRadius="4" VerticalAlignment="Center"
+                                                                Margin="0,0,8,0">
+                                                            <Border.Style>
+                                                                <Style TargetType="Border">
+                                                                    <Setter Property="Background" Value="{DynamicResource TextMutedBrush}"/>
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding StateKey}" Value="Active">
+                                                                            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding StateKey}" Value="Completed">
+                                                                            <Setter Property="Background" Value="{DynamicResource TextSubtleBrush}"/>
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Border.Style>
+                                                        </Border>
+
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="Bold"
+                                                                       Foreground="{DynamicResource TextStrongBrush}"/>
+                                                            <Border Background="{DynamicResource SurfaceMutedBrush}"
+                                                                    CornerRadius="8" Padding="6,1" Margin="8,0,0,0">
+                                                                <TextBlock Text="{Binding Count}" FontSize="10" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                                                            </Border>
+                                                        </StackPanel>
+
+                                                        <Button Grid.Column="2"
+                                                                Command="{Binding DataContext.Tasks.ShowAddTaskForStateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding StateKey}"
+                                                                Visibility="{Binding CanAdd, Converter={StaticResource BoolToVis}}"
+                                                                Style="{StaticResource TaskTileAction}"
+                                                                loc:Loc.Tip="Añadir tarea en esta columna">
+                                                            <fa:IconImage Icon="Plus" Width="11" Height="11"
+                                                                          Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                                                        </Button>
+                                                    </Grid>
+
+                                                    <!-- Tarjetas de la columna -->
+                                                    <Grid Grid.Row="1">
+                                                        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                                                      HorizontalScrollBarVisibility="Disabled">
+                                                            <ItemsControl ItemsSource="{Binding Tasks}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Border Background="{DynamicResource SurfaceBrush}"
+                                                                                CornerRadius="12" Padding="10" Margin="0,0,0,8"
+                                                                                BorderBrush="{DynamicResource BorderSoftBrush}"
+                                                                                BorderThickness="1"
+                                                                                Cursor="SizeAll"
+                                                                                MouseLeftButtonDown="TaskCard_MouseLeftButtonDown"
+                                                                                MouseMove="TaskCard_MouseMove"
+                                                                                Style="{StaticResource HoverLiftCard}"
+                                                                                ToolTip="{Binding Priority, Converter={StaticResource PriorityTooltip}}">
+                                                                            <Grid>
+                                                                                <Grid.RowDefinitions>
+                                                                                    <RowDefinition Height="Auto"/>
+                                                                                    <RowDefinition Height="Auto"/>
+                                                                                    <RowDefinition Height="Auto"/>
+                                                                                </Grid.RowDefinitions>
+
+                                                                                <!-- Completar + prioridad + acciones -->
+                                                                                <Grid Grid.Row="0">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                        <ColumnDefinition Width="*"/>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <Button Grid.Column="0"
+                                                                                            Command="{Binding DataContext.Tasks.ToggleCompleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                            CommandParameter="{Binding}"
+                                                                                            Background="Transparent" BorderThickness="0" Padding="0"
+                                                                                            Cursor="Hand" Margin="0,0,8,0"
+                                                                                            loc:Loc.Tip="Marcar como completada">
+                                                                                        <Border Width="17" Height="17" CornerRadius="8.5" BorderThickness="1.5">
+                                                                                            <Border.Style>
+                                                                                                <Style TargetType="Border">
+                                                                                                    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                                                                                    <Setter Property="BorderBrush" Value="{DynamicResource CheckboxBorderBrush}"/>
+                                                                                                    <Style.Triggers>
+                                                                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                                                                            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                                                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                                                                        </DataTrigger>
+                                                                                                    </Style.Triggers>
+                                                                                                </Style>
+                                                                                            </Border.Style>
+                                                                                            <fa:IconImage Icon="Check" Width="8" Height="8"
+                                                                                                          Foreground="{DynamicResource AccentInkBrush}"
+                                                                                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                                          Visibility="{Binding IsCompleted, Converter={StaticResource BoolToVis}}"/>
+                                                                                        </Border>
+                                                                                    </Button>
+
+                                                                                    <Border Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                                                                            Background="{Binding Priority, Converter={StaticResource PriorityCardBrush}}"
+                                                                                            CornerRadius="7" Padding="6,1">
+                                                                                        <TextBlock Text="{Binding Priority, Converter={StaticResource PriorityLabel}}"
+                                                                                                   FontSize="8.5" FontWeight="Bold"
+                                                                                                   Foreground="{Binding Priority, Converter={StaticResource PriorityCardFg}}"/>
+                                                                                    </Border>
+
+                                                                                    <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                                                                                VerticalAlignment="Center"
+                                                                                                Style="{StaticResource TaskTileActions}">
+                                                                                        <Button Command="{Binding DataContext.Tasks.EditTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Style="{StaticResource TaskTileAction}"
+                                                                                                loc:Loc.Tip="Editar tarea">
+                                                                                            <fa:IconImage Icon="PenToSquare" Width="11" Height="11"
+                                                                                                          Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                                                        </Button>
+                                                                                        <Button Command="{Binding DataContext.Tasks.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Style="{StaticResource TaskTileAction}"
+                                                                                                loc:Loc.Tip="Eliminar tarea">
+                                                                                            <fa:IconImage Icon="TrashCan" Width="11" Height="11"
+                                                                                                          Foreground="{DynamicResource DangerTextBrush}"/>
+                                                                                        </Button>
+                                                                                    </StackPanel>
+                                                                                </Grid>
+
+                                                                                <!-- Título -->
+                                                                                <TextBlock Grid.Row="1" Text="{Binding Title}" Margin="0,7,0,0"
+                                                                                           FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap"
+                                                                                           TextTrimming="CharacterEllipsis" MaxHeight="34"
+                                                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                           ToolTip="{Binding Title}">
+                                                                                    <TextBlock.Style>
+                                                                                        <Style TargetType="TextBlock">
+                                                                                            <Style.Triggers>
+                                                                                                <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                                                                    <Setter Property="Opacity" Value="0.6"/>
+                                                                                                </DataTrigger>
+                                                                                            </Style.Triggers>
+                                                                                        </Style>
+                                                                                    </TextBlock.Style>
+                                                                                </TextBlock>
+
+                                                                                <!-- Pie: fecha, vencida e iniciar/pausar -->
+                                                                                <Grid Grid.Row="2" Margin="0,8,0,0">
+                                                                                    <Grid.ColumnDefinitions>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                        <ColumnDefinition Width="*"/>
+                                                                                        <ColumnDefinition Width="Auto"/>
+                                                                                    </Grid.ColumnDefinitions>
+
+                                                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                        <TextBlock Text="{Binding DueDate, StringFormat='📅 {0:dd MMM}'}"
+                                                                                                   FontSize="9.5" Foreground="{DynamicResource TextMutedBrush}"
+                                                                                                   VerticalAlignment="Center"/>
+                                                                                        <fa:IconImage Icon="{Binding Category, Converter={StaticResource CatGlyph}}"
+                                                                                                      Width="9" Height="9" Margin="6,0,0,0"
+                                                                                                      VerticalAlignment="Center"
+                                                                                                      Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                                                                      ToolTip="{Binding Category, Converter={StaticResource CatLabel}}"/>
+                                                                                        <Border Margin="6,0,0,0" Padding="5,1" CornerRadius="6"
+                                                                                                BorderBrush="{DynamicResource DangerTextBrush}"
+                                                                                                BorderThickness="1" VerticalAlignment="Center"
+                                                                                                Visibility="{Binding IsOverdue, Converter={StaticResource BoolToVis}}">
+                                                                                            <TextBlock loc:Loc.Tr="Vencida" FontSize="8.5" FontWeight="Bold"
+                                                                                                       Foreground="{DynamicResource DangerTextBrush}"/>
+                                                                                        </Border>
+                                                                                    </StackPanel>
+
+                                                                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                        <Button Command="{Binding DataContext.Tasks.StartTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Background="Transparent" BorderThickness="0"
+                                                                                                Cursor="Hand" Padding="4,2"
+                                                                                                loc:Loc.Tip="Iniciar tarea">
+                                                                                            <Button.Style>
+                                                                                                <Style TargetType="Button">
+                                                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                                                    <Style.Triggers>
+                                                                                                        <DataTrigger Binding="{Binding State}" Value="Active">
+                                                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                                        </DataTrigger>
+                                                                                                        <DataTrigger Binding="{Binding IsCompleted}" Value="True">
+                                                                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                                        </DataTrigger>
+                                                                                                    </Style.Triggers>
+                                                                                                </Style>
+                                                                                            </Button.Style>
+                                                                                            <StackPanel Orientation="Horizontal">
+                                                                                                <fa:IconImage Icon="Play" Width="9" Height="9"
+                                                                                                              Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                                                                              Margin="0,0,5,0"/>
+                                                                                                <TextBlock loc:Loc.Tr="Iniciar" FontSize="9.5" FontWeight="SemiBold"
+                                                                                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                                                                                            </StackPanel>
+                                                                                        </Button>
+
+                                                                                        <Button Command="{Binding DataContext.Tasks.PauseTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                                                CommandParameter="{Binding}"
+                                                                                                Background="Transparent" BorderThickness="0"
+                                                                                                Cursor="Hand" Padding="4,2"
+                                                                                                loc:Loc.Tip="Pausar tarea">
+                                                                                            <Button.Style>
+                                                                                                <Style TargetType="Button">
+                                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                                    <Style.Triggers>
+                                                                                                        <DataTrigger Binding="{Binding State}" Value="Active">
+                                                                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                                                                        </DataTrigger>
+                                                                                                    </Style.Triggers>
+                                                                                                </Style>
+                                                                                            </Button.Style>
+                                                                                            <StackPanel Orientation="Horizontal">
+                                                                                                <fa:IconImage Icon="Pause" Width="9" Height="9"
+                                                                                                              Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                                                                              Margin="0,0,5,0"/>
+                                                                                                <TextBlock loc:Loc.Tr="Pausar" FontSize="9.5" FontWeight="SemiBold"
+                                                                                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                                                                                            </StackPanel>
+                                                                                        </Button>
+                                                                                    </StackPanel>
+                                                                                </Grid>
+                                                                            </Grid>
+                                                                        </Border>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+
+                                                        <TextBlock loc:Loc.Tr="Sin tareas" FontSize="11"
+                                                                   Foreground="{DynamicResource TextSubtleBrush}"
+                                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding Count, Converter={StaticResource IntZeroToVis}}"/>
+                                                    </Grid>
+
+                                                    <!-- Añadir tarea al pie de la columna -->
+                                                    <Button Grid.Row="2" Margin="0,8,0,0"
+                                                            Command="{Binding DataContext.Tasks.ShowAddTaskForStateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding StateKey}"
+                                                            Visibility="{Binding CanAdd, Converter={StaticResource BoolToVis}}"
+                                                            Cursor="Hand" Background="Transparent" BorderThickness="0"
+                                                            loc:Loc.Tip="Añadir tarea en esta columna">
+                                                        <Grid>
+                                                            <Rectangle RadiusX="10" RadiusY="10"
+                                                                       Stroke="{DynamicResource BorderSoftBrush}"
+                                                                       StrokeThickness="1" StrokeDashArray="4 3"/>
+                                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center"
+                                                                        Margin="0,8">
+                                                                <fa:IconImage Icon="Plus" Width="10" Height="10"
+                                                                              Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                                              Margin="0,0,6,0"/>
+                                                                <TextBlock loc:Loc.Tr="Añadir tarea" FontSize="11" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </Grid><!-- /Vista de tablero -->
+                        </Grid><!-- /Contenedor de vistas -->
                     </Grid>
                 </Border>
             </Grid>
@@ -1465,7 +1822,7 @@
                                     <fa:IconImage Icon="Comments" Width="13" Height="13"
                                                   Foreground="{Binding AiMode, Converter={StaticResource StrEqFg}, ConverterParameter='Chat'}"
                                                   Margin="0,0,7,0"/>
-                                    <TextBlock Text="Chat" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock loc:Loc.Tr="Chat" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{Binding AiMode, Converter={StaticResource StrEqFg}, ConverterParameter='Chat'}"/>
                                 </StackPanel>
                             </Border>
@@ -1479,7 +1836,7 @@
                                     <fa:IconImage Icon="FileAlt" Width="13" Height="13"
                                                   Foreground="{Binding AiMode, Converter={StaticResource StrEqFg}, ConverterParameter='Docs'}"
                                                   Margin="0,0,7,0"/>
-                                    <TextBlock Text="Documentos" FontSize="12" FontWeight="SemiBold"
+                                    <TextBlock loc:Loc.Tr="Documentos" FontSize="12" FontWeight="SemiBold"
                                                Foreground="{Binding AiMode, Converter={StaticResource StrEqFg}, ConverterParameter='Docs'}"/>
                                 </StackPanel>
                             </Border>
@@ -1584,7 +1941,7 @@
                     <TextBlock Text="DoItNow" FontSize="20" FontWeight="Bold"
                                Foreground="{DynamicResource TextPrimaryBrush}"
                                HorizontalAlignment="Center" Margin="0,20,0,4"/>
-                    <TextBlock Text="Preparando tu espacio…" FontSize="11"
+                    <TextBlock loc:Loc.Tr="Preparando tu espacio…" FontSize="11"
                                Foreground="{DynamicResource TextSubtleBrush}"
                                HorizontalAlignment="Center"/>
 

@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using System;
 using System.Collections.Generic;
@@ -20,7 +21,7 @@ namespace DoItNow.Services.Backup
         public FolderBackupStore(string folderPath)
         {
             if (string.IsNullOrWhiteSpace(folderPath))
-                throw new ArgumentException("La carpeta de respaldo es obligatoria.", nameof(folderPath));
+                throw new ArgumentException(Loc.T("La carpeta de respaldo es obligatoria."), nameof(folderPath));
 
             RootPath = Path.GetFullPath(folderPath.Trim());
         }
@@ -54,7 +55,7 @@ namespace DoItNow.Services.Backup
 
             var safeName = Path.GetFileName(fileName);
             if (string.IsNullOrWhiteSpace(safeName))
-                throw new ArgumentException("El nombre del respaldo es obligatorio.", nameof(fileName));
+                throw new ArgumentException(Loc.T("El nombre del respaldo es obligatorio."), nameof(fileName));
 
             var path = EnsureUniquePath(Path.Combine(RootPath, safeName));
 
@@ -86,7 +87,7 @@ namespace DoItNow.Services.Backup
         private string ResolvePath(string fileId)
         {
             if (string.IsNullOrWhiteSpace(fileId))
-                throw new ArgumentException("Falta el identificador del respaldo.", nameof(fileId));
+                throw new ArgumentException(Loc.T("Falta el identificador del respaldo."), nameof(fileId));
 
             // Solo nombres simples dentro de la carpeta: un id manipulado no puede salir de ella.
             var name = Path.GetFileName(fileId);
@@ -115,7 +116,7 @@ namespace DoItNow.Services.Backup
                     return candidate;
             }
 
-            throw new InvalidOperationException("No se pudo generar un nombre único para el respaldo.");
+            throw new InvalidOperationException(Loc.T("No se pudo generar un nombre único para el respaldo."));
         }
     }
 }

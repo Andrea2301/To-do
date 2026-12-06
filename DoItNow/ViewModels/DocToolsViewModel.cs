@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using DoItNow.Services.Conversion;
@@ -44,11 +45,11 @@ namespace DoItNow.ViewModels
 
         public string OutputFolderDisplay
             => UseSourceFolder || string.IsNullOrWhiteSpace(OutputFolder)
-                ? "Junto al archivo original"
+                ? Loc.T("Junto al archivo original")
                 : OutputFolder;
 
         [ObservableProperty]
-        private string _converterStatus = "Añade archivos para empezar. Nada sale de tu equipo.";
+        private string _converterStatus = Loc.T("Añade archivos para empezar. Nada sale de tu equipo.");
 
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(ConvertAllCommand))]
@@ -58,7 +59,7 @@ namespace DoItNow.ViewModels
         private string _previewText = string.Empty;
 
         [ObservableProperty]
-        private string _previewTitle = "Sin archivo seleccionado";
+        private string _previewTitle = Loc.T("Sin archivo seleccionado");
 
         [ObservableProperty]
         private string? _lastOutputFolder;
@@ -71,12 +72,18 @@ namespace DoItNow.ViewModels
         // ---------- Modo extraer tareas (IA) ----------
 
         [ObservableProperty] private string _selectedFilePath = string.Empty;
-        [ObservableProperty] private string _fileName = "Ningún archivo seleccionado";
+        [ObservableProperty] private string _fileName = Loc.T("Ningún archivo seleccionado");
         [ObservableProperty] private string _fileContent = string.Empty;
         [ObservableProperty] private string _extractedText = string.Empty;
-        [ObservableProperty] private string _statusMessage = "Selecciona o arrastra un archivo de texto o notas para procesar.";
+        [ObservableProperty] private string _statusMessage = Loc.T("Selecciona o arrastra un archivo de texto o notas para procesar.");
         [ObservableProperty] private bool _isProcessing;
         [ObservableProperty] private int _wordCount;
+
+        public string WordCountLabel => WordCount == 1
+            ? Loc.F("{0} palabra", WordCount)
+            : Loc.F("{0} palabras", WordCount);
+
+        partial void OnWordCountChanged(int value) => OnPropertyChanged(nameof(WordCountLabel));
 
         public DocToolsViewModel(TaskService? taskService = null, OllamaService? ollamaService = null)
         {
@@ -87,7 +94,7 @@ namespace DoItNow.ViewModels
         partial void OnSelectedJobChanged(ConversionJob? value)
         {
             PreviewTitle = value is null
-                ? "Sin archivo seleccionado"
+                ? Loc.T("Sin archivo seleccionado")
                 : value.OutputPath is { Length: > 0 } output
                     ? System.IO.Path.GetFileName(output)
                     : value.FileName;
@@ -118,7 +125,7 @@ namespace DoItNow.ViewModels
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Añadir documentos",
+                Title = Loc.T("Añadir documentos"),
                 Filter = DocumentFormats.FileFilter,
                 Multiselect = true
             };
@@ -154,13 +161,16 @@ namespace DoItNow.ViewModels
                 SelectedJob = Jobs[0];
 
             ConverterStatus = Jobs.Count == 0
-                ? "Añade archivos para empezar. Nada sale de tu equipo."
-                : $"{Jobs.Count} archivo{(Jobs.Count == 1 ? "" : "s")} en cola.";
+                ? Loc.T("Añade archivos para empezar. Nada sale de tu equipo.")
+                : Loc.F("{0} archivo(s) en cola.", Jobs.Count);
 
             if (skipped.Count > 0)
             {
-                ConverterStatus += $" {skipped.Count} omitido{(skipped.Count == 1 ? "" : "s")} " +
-                                   $"({string.Join(", ", skipped.Take(2))}{(skipped.Count > 2 ? "…" : "")}).";
+                ConverterStatus += Loc.F(
+                    " {0} omitido(s) ({1}{2}).",
+                    skipped.Count,
+                    string.Join(", ", skipped.Take(2)),
+                    skipped.Count > 2 ? "…" : string.Empty);
             }
 
             OnPropertyChanged(nameof(HasJobs));
@@ -181,8 +191,8 @@ namespace DoItNow.ViewModels
             ConvertAllCommand.NotifyCanExecuteChanged();
 
             ConverterStatus = Jobs.Count == 0
-                ? "Añade archivos para empezar. Nada sale de tu equipo."
-                : $"{Jobs.Count} archivo{(Jobs.Count == 1 ? "" : "s")} en cola.";
+                ? Loc.T("Añade archivos para empezar. Nada sale de tu equipo.")
+                : Loc.F("{0} archivo(s) en cola.", Jobs.Count);
         }
 
         [RelayCommand]
@@ -191,8 +201,8 @@ namespace DoItNow.ViewModels
             Jobs.Clear();
             SelectedJob = null;
             PreviewText = string.Empty;
-            PreviewTitle = "Sin archivo seleccionado";
-            ConverterStatus = "Añade archivos para empezar. Nada sale de tu equipo.";
+            PreviewTitle = Loc.T("Sin archivo seleccionado");
+            ConverterStatus = Loc.T("Añade archivos para empezar. Nada sale de tu equipo.");
 
             OnPropertyChanged(nameof(HasJobs));
             ConvertAllCommand.NotifyCanExecuteChanged();
@@ -203,7 +213,7 @@ namespace DoItNow.ViewModels
         {
             var dialog = new OpenFolderDialog
             {
-                Title = "Carpeta de destino",
+                Title = Loc.T("Carpeta de destino"),
                 Multiselect = false
             };
 
@@ -245,8 +255,8 @@ namespace DoItNow.ViewModels
                     job.IsBusy = true;
                     job.IsError = false;
                     job.IsDone = false;
-                    job.Status = "Convirtiendo…";
-                    ConverterStatus = $"Convirtiendo {job.FileName}…";
+                    job.Status = Loc.T("Convirtiendo…");
+                    ConverterStatus = Loc.F("Convirtiendo {0}…", job.FileName);
 
                     try
                     {
@@ -258,7 +268,7 @@ namespace DoItNow.ViewModels
                         job.OutputPath = result.OutputPath;
                         job.Preview = result.Preview;
                         job.IsDone = true;
-                        job.Status = "Listo";
+                        job.Status = Loc.T("Listo");
                         LastOutputFolder = Path.GetDirectoryName(result.OutputPath);
 
                         if (SelectedJob == job)
@@ -282,11 +292,11 @@ namespace DoItNow.ViewModels
                 }
 
                 ConverterStatus = failed == 0
-                    ? $"{converted} archivo{(converted == 1 ? "" : "s")} convertido{(converted == 1 ? "" : "s")}."
-                    : $"{converted} convertido{(converted == 1 ? "" : "s")} · {failed} con error.";
+                    ? Loc.F("{0} archivo(s) convertido(s).", converted)
+                    : Loc.F("{0} convertido(s) · {1} con error.", converted, failed);
 
                 if (converted > 0)
-                    ToastService.Info(ConverterStatus, "Conversión completada");
+                    ToastService.Info(ConverterStatus, Loc.T("Conversión completada"));
             }
             finally
             {
@@ -325,8 +335,8 @@ namespace DoItNow.ViewModels
         {
             var dialog = new OpenFileDialog
             {
-                Title = "Seleccionar documento",
-                Filter = "Documentos (*.txt;*.md;*.json;*.csv)|*.txt;*.md;*.json;*.csv|Todos los archivos (*.*)|*.*"
+                Title = Loc.T("Seleccionar documento"),
+                Filter = Loc.T("Documentos (*.txt;*.md;*.json;*.csv)|*.txt;*.md;*.json;*.csv|Todos los archivos (*.*)|*.*")
             };
 
             if (dialog.ShowDialog() == true)
@@ -346,11 +356,11 @@ namespace DoItNow.ViewModels
 
                 var words = text.Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                 WordCount = words.Length;
-                StatusMessage = $"✓ Archivo cargado ({WordCount} palabras). Listo para analizar.";
+                StatusMessage = Loc.F("✓ Archivo cargado ({0} palabras). Listo para analizar.", WordCount);
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠ Error al leer archivo: {ex.Message}";
+                StatusMessage = Loc.F("⚠ Error al leer archivo: {0}", ex.Message);
             }
         }
 
@@ -359,12 +369,12 @@ namespace DoItNow.ViewModels
         {
             if (string.IsNullOrWhiteSpace(ExtractedText))
             {
-                StatusMessage = "⚠ Primero debes cargar un archivo o pegar texto.";
+                StatusMessage = Loc.T("⚠ Primero debes cargar un archivo o pegar texto.");
                 return;
             }
 
             IsProcessing = true;
-            StatusMessage = "La IA está analizando el documento y extrayendo tareas pendientes…";
+            StatusMessage = Loc.T("La IA está analizando el documento y extrayendo tareas pendientes…");
 
             try
             {
@@ -391,7 +401,7 @@ namespace DoItNow.ViewModels
                     await _taskService.AddTaskAsync(new TaskItem
                     {
                         Title = title,
-                        Description = $"Generada por IA desde el archivo '{FileName}'",
+                        Description = Loc.F("Generada por IA desde el archivo '{0}'", FileName),
                         Category = cat,
                         Priority = Priority.High,
                         State = State.Pending,
@@ -401,12 +411,12 @@ namespace DoItNow.ViewModels
                 }
 
                 StatusMessage = countAdded > 0
-                    ? $"✓ Se crearon {countAdded} tareas automáticamente en tu lista."
-                    : "La IA analizó el texto pero no encontró tareas explícitas.";
+                    ? Loc.F("✓ Se crearon {0} tareas automáticamente en tu lista.", countAdded)
+                    : Loc.T("La IA analizó el texto pero no encontró tareas explícitas.");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"⚠ Error de IA: {ex.Message}";
+                StatusMessage = Loc.F("⚠ Error de IA: {0}", ex.Message);
             }
             finally
             {
@@ -418,12 +428,31 @@ namespace DoItNow.ViewModels
         public void Clear()
         {
             SelectedFilePath = string.Empty;
-            FileName = "Ningún archivo seleccionado";
+            FileName = Loc.T("Ningún archivo seleccionado");
             ExtractedText = string.Empty;
             WordCount = 0;
-            StatusMessage = "Selecciona o arrastra un archivo de texto o notas para procesar.";
+            StatusMessage = Loc.T("Selecciona o arrastra un archivo de texto o notas para procesar.");
         }
 
         #endregion
+
+        /// <summary>Reaplica etiquetas calculadas tras cambiar de idioma.</summary>
+        public void RefreshLocalization()
+        {
+            OnPropertyChanged(nameof(OutputFolderDisplay));
+            OnPropertyChanged(nameof(WordCountLabel));
+
+            foreach (var job in Jobs)
+                job.RefreshLocalization();
+
+            ConverterStatus = Jobs.Count == 0
+                ? Loc.T("Añade archivos para empezar. Nada sale de tu equipo.")
+                : Loc.F("{0} archivo(s) en cola.", Jobs.Count);
+
+            OnSelectedJobChanged(SelectedJob);
+
+            if (string.IsNullOrEmpty(SelectedFilePath))
+                FileName = Loc.T("Ningún archivo seleccionado");
+        }
     }
 }

@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Models;
 using System.Globalization;
 using System.Windows;
@@ -32,8 +33,8 @@ namespace DoItNow.Converters
         {
             var count = int.TryParse(value?.ToString(), out var parsed) ? parsed : 0;
             var parts = (parameter?.ToString() ?? "elemento|elementos").Split('|');
-            var singular = parts[0];
-            var plural = parts.Length > 1 ? parts[1] : singular + "s";
+            var singular = Loc.T(parts[0]);
+            var plural = parts.Length > 1 ? Loc.T(parts[1]) : singular + "s";
 
             return $"{count} {(count == 1 ? singular : plural)}";
         }
@@ -99,18 +100,28 @@ namespace DoItNow.Converters
             => throw new NotImplementedException();
     }
 
-    /// <summary>Mapea TaskCategory a su etiqueta en español.</summary>
+    /// <summary>Mapea TaskCategory a su etiqueta traducida.</summary>
     public class CategoryToLabelConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
             => value is TaskCategory c ? c switch
             {
-                TaskCategory.Work => "Trabajo",
-                TaskCategory.Health => "Salud",
-                TaskCategory.Study => "Estudio",
-                TaskCategory.Personal => "Personal",
-                _ => "Otros"
+                TaskCategory.Work => Loc.T("Trabajo"),
+                TaskCategory.Health => Loc.T("Salud"),
+                TaskCategory.Study => Loc.T("Estudio"),
+                TaskCategory.Personal => Loc.T("Personal"),
+                _ => Loc.T("Otros")
             } : string.Empty;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Traduce un valor de texto sin alterar el valor almacenado.</summary>
+    public class LocalizedStringConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is string text && text.Length > 0 ? Loc.T(text) : string.Empty;
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
             => throw new NotImplementedException();
@@ -151,19 +162,33 @@ namespace DoItNow.Converters
             => throw new NotImplementedException();
     }
 
-    /// <summary>Mapea Priority a su etiqueta en español.</summary>
+    /// <summary>Mapea Priority a su etiqueta traducida.</summary>
     public class PriorityToLabelConverter : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
             return value is Priority p ? p switch
             {
-                Priority.High => "Alta",
-                Priority.Medium => "Media",
-                Priority.Low => "Baja",
+                Priority.High => Loc.T("Alta"),
+                Priority.Medium => Loc.T("Media"),
+                Priority.Low => Loc.T("Baja"),
                 _ => p.ToString()
             } : value?.ToString() ?? "";
         }
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Tooltip de prioridad traducido, por ejemplo "Prioridad Alta".</summary>
+    public class PriorityToTooltipConverter : IValueConverter
+    {
+        private static readonly PriorityToLabelConverter Labels = new();
+
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is Priority
+                ? Loc.F("Prioridad {0}", Labels.Convert(value, targetType, parameter, culture))
+                : string.Empty;
+
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
             => throw new NotImplementedException();
     }
@@ -182,6 +207,15 @@ namespace DoItNow.Converters
     {
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
             => value is int i && i > 0 ? Visibility.Visible : Visibility.Collapsed;
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => throw new NotImplementedException();
+    }
+
+    /// <summary>Muestra el elemento si el int es cero (columna vacía).</summary>
+    public class IntZeroToVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => value is int i && i == 0 ? Visibility.Visible : Visibility.Collapsed;
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
             => throw new NotImplementedException();
     }

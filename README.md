@@ -89,6 +89,9 @@ screenshots.
 - **Nine selectable themes** — Claro, Oscuro, Sepia, Medianoche, Océano, Nord, Rosé,
   Cinnamoroll and Alto contraste. Semantic brush tokens are swapped at runtime and persisted across
   sessions, with startup CLI override support.
+- **Bilingual UI (Spanish/English)** — switch the entire interface between Spanish and
+  English from Settings. The choice is stored per machine so the sign-in screen is already
+  translated, and `--lang=en` / `--lang=es` forces a language at launch.
 - **Micro-interactions** — section transitions, hover-lift cards, animated toasts,
   a window entrance animation and a theme-aware startup veil that never delays loading.
 - **Desktop details** — a multi-size app icon for the executable, window and taskbar;
@@ -120,6 +123,15 @@ separate (personal, work, demos).
   into that profile's folder, so an upgrade never loses data.
 - The rail's sign-out button returns to the profile screen; the profile's window bounds
   and last section are saved before the session is closed.
+
+### Language
+
+The interface is fully bilingual. **Settings → Apariencia / Appearance** includes a
+language selector that applies immediately: labels, dialogs, toasts, validation messages
+and status text switch without restarting. Spanish is the default; the preference is
+stored in `%LOCALAPPDATA%\DoItNow\profiles.json` (shared by all profiles) so the sign-in
+screen is translated before any database opens. Pass `--lang=en` or `--lang=es` to
+override it for a single launch.
 
 ### Code notes
 
@@ -213,10 +225,13 @@ work.
 
 ### Task management
 
-Search, a compact category filter next to the search box, priority colors, inline
-edit/delete, and a collapsible creation form. Cards stay minimal: the only category cue
-is a small icon in the footer. Completing a task updates the dashboard metrics and raises
-a toast in real time.
+A state-based Kanban board is the default view, with a `Board | Cards` switch that keeps the
+compact card grid one click away. Columns follow the task state — Pending, In progress and
+Completed — each with a live count, a per-column add button and start/pause actions on the
+cards. Drag a card onto another column to change its state; the destination highlights while
+dragging and the change is persisted immediately. Overdue tasks stay in Pending with a red
+badge instead of a separate column. Search and the category filter narrow both views, while
+every action updates the dashboard metrics and raises a toast in real time.
 
 ### AI workspace
 

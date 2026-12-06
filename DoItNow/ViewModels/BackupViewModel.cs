@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using DoItNow.Localization;
 using DoItNow.Models;
 using DoItNow.Services;
 using DoItNow.Services.Backup;
@@ -90,16 +91,20 @@ namespace DoItNow.ViewModels
         public bool ShowCredentials => UseDrive && (!HasCredentials || IsEditingCredentials);
 
         public string ConnectionLabel => IsConnected
-            ? "Conectado a Google Drive"
-            : "Sin conectar";
+            ? Loc.T("Conectado a Google Drive")
+            : Loc.T("Sin conectar");
 
-        public string FolderLabel => HasFolder ? FolderPath : "Sin carpeta configurada";
+        public string FolderLabel => HasFolder
+            ? FolderPath
+            : Loc.T("Sin carpeta configurada");
 
-        public string BackupsHeader => UseDrive ? "RESPALDOS EN DRIVE" : "RESPALDOS EN LA CARPETA";
+        public string BackupsHeader => UseDrive
+            ? Loc.T("RESPALDOS EN DRIVE")
+            : Loc.T("RESPALDOS EN LA CARPETA");
 
         public string DestinationHint => UseDrive
-            ? "Solo se accede a la carpeta oculta appDataFolder de DoItNow."
-            : "Elige una carpeta de OneDrive, Dropbox o Drive de escritorio para que se sincronice sola.";
+            ? Loc.T("Solo se accede a la carpeta oculta appDataFolder de DoItNow.")
+            : Loc.T("Elige una carpeta de OneDrive, Dropbox o Drive de escritorio para que se sincronice sola.");
 
         public BackupViewModel(VaultService vault, SettingsService? settings = null)
         {
@@ -160,7 +165,7 @@ namespace DoItNow.ViewModels
         {
             var dialog = new OpenFolderDialog
             {
-                Title = "Elegir carpeta de respaldo",
+                Title = Loc.T("Elegir carpeta de respaldo"),
                 InitialDirectory = Directory.Exists(FolderPath) ? FolderPath : string.Empty
             };
 
@@ -178,7 +183,7 @@ namespace DoItNow.ViewModels
             {
                 if (!Directory.Exists(FolderPath))
                 {
-                    StatusMessage = "La carpeta todavía no existe.";
+                    StatusMessage = Loc.T("La carpeta todavía no existe.");
                     return;
                 }
 
@@ -186,7 +191,7 @@ namespace DoItNow.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo abrir la carpeta: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo abrir la carpeta: {0}", ex.Message);
             }
         }
 
@@ -221,9 +226,9 @@ namespace DoItNow.ViewModels
                 BackupCount = Backups.Count;
                 StatusMessage = BackupCount == 0
                     ? (UseDrive
-                        ? "Conecta la cuenta y pulsa «Respaldar ahora» para crear el primero."
-                        : "Pulsa «Respaldar ahora» para crear el primer respaldo.")
-                    : $"{BackupCount} respaldo(s) disponibles.";
+                        ? Loc.T("Conecta la cuenta y pulsa «Respaldar ahora» para crear el primero.")
+                        : Loc.T("Pulsa «Respaldar ahora» para crear el primer respaldo."))
+                    : Loc.F("{0} respaldo(s) disponibles.", BackupCount);
             }
             catch (Exception ex)
             {
@@ -245,7 +250,7 @@ namespace DoItNow.ViewModels
 
             if (!_vault.IsUnlocked)
             {
-                StatusMessage = "Desbloquea la bóveda antes de respaldarla.";
+                StatusMessage = Loc.T("Desbloquea la bóveda antes de respaldarla.");
                 return;
             }
 
@@ -253,8 +258,8 @@ namespace DoItNow.ViewModels
             if (service == null) return;
 
             var password = DialogService.AskPassword(
-                "Contraseña del respaldo",
-                "El respaldo se cifra con esta contraseña antes de guardarlo. La necesitarás para restaurarlo.",
+                Loc.T("Contraseña del respaldo"),
+                Loc.T("El respaldo se cifra con esta contraseña antes de guardarlo. La necesitarás para restaurarlo."),
                 confirm: true,
                 requireMinLength: true);
             if (password == null) return;
@@ -262,18 +267,18 @@ namespace DoItNow.ViewModels
             try
             {
                 IsBusy = true;
-                StatusMessage = "Cifrando y guardando el respaldo…";
+                StatusMessage = Loc.T("Cifrando y guardando el respaldo…");
 
                 var uploaded = await service.BackupAsync(password, DateTime.Now);
 
-                StatusMessage = $"Respaldo creado: {uploaded.Name} ({uploaded.DisplaySize}).";
-                ToastService.Success("Respaldo cifrado creado", "Respaldos");
+                StatusMessage = Loc.F("Respaldo creado: {0} ({1}).", uploaded.Name, uploaded.DisplaySize);
+                ToastService.Success(Loc.T("Respaldo cifrado creado"), Loc.T("Respaldos"));
 
                 await RefreshListAsync();
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo crear el respaldo: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo crear el respaldo: {0}", ex.Message);
             }
             finally
             {
@@ -288,7 +293,7 @@ namespace DoItNow.ViewModels
 
             if (!_vault.IsUnlocked)
             {
-                StatusMessage = "Desbloquea la bóveda antes de restaurar.";
+                StatusMessage = Loc.T("Desbloquea la bóveda antes de restaurar.");
                 return;
             }
 
@@ -296,31 +301,34 @@ namespace DoItNow.ViewModels
             if (service == null) return;
 
             var confirmed = DialogService.Confirm(
-                "Restaurar respaldo",
-                $"Se importarán las entradas de «{file.Name}» en la bóveda actual.\n\n" +
-                "Las entradas con el mismo nombre se actualizan; el resto se conserva.");
+                Loc.T("Restaurar respaldo"),
+                Loc.F(
+                    "Se importarán las entradas de «{0}» en la bóveda actual.\n\nLas entradas con el mismo nombre se actualizan; el resto se conserva.",
+                    file.Name));
             if (!confirmed) return;
 
             var password = DialogService.AskPassword(
-                "Contraseña del respaldo",
-                "Introduce la contraseña con la que se cifró este respaldo.");
+                Loc.T("Contraseña del respaldo"),
+                Loc.T("Introduce la contraseña con la que se cifró este respaldo."));
             if (password == null) return;
 
             try
             {
                 IsBusy = true;
-                StatusMessage = "Descargando y descifrando el respaldo…";
+                StatusMessage = Loc.T("Descargando y descifrando el respaldo…");
 
                 var imported = await service.RestoreAsync(file.Id, password);
 
                 VaultRestored?.Invoke();
 
-                StatusMessage = $"{imported} entrada(s) restauradas desde {file.Name}.";
-                ToastService.Success($"{imported} entradas restauradas", "Respaldos");
+                StatusMessage = Loc.F("{0} entrada(s) restauradas desde {1}.", imported, file.Name);
+                ToastService.Success(
+                    Loc.F("{0} entradas restauradas", imported),
+                    Loc.T("Respaldos"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo restaurar: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo restaurar: {0}", ex.Message);
             }
             finally
             {
@@ -337,8 +345,8 @@ namespace DoItNow.ViewModels
             if (service == null) return;
 
             var confirmed = DialogService.Confirm(
-                "Eliminar respaldo",
-                $"¿Eliminar «{file.Name}»? Esta acción no se puede deshacer.");
+                Loc.T("Eliminar respaldo"),
+                Loc.F("¿Eliminar «{0}»? Esta acción no se puede deshacer.", file.Name));
             if (!confirmed) return;
 
             try
@@ -347,11 +355,11 @@ namespace DoItNow.ViewModels
                 await service.DeleteAsync(file.Id);
                 Backups.Remove(file);
                 BackupCount = Backups.Count;
-                StatusMessage = "Respaldo eliminado.";
+                StatusMessage = Loc.T("Respaldo eliminado.");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo eliminar: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo eliminar: {0}", ex.Message);
             }
             finally
             {
@@ -368,7 +376,7 @@ namespace DoItNow.ViewModels
 
             if (string.IsNullOrWhiteSpace(ClientId) || string.IsNullOrWhiteSpace(ClientSecret))
             {
-                StatusMessage = "Completa el Client ID y el Client Secret.";
+                StatusMessage = Loc.T("Completa el Client ID y el Client Secret.");
                 return;
             }
 
@@ -381,12 +389,12 @@ namespace DoItNow.ViewModels
                 IsConnected = await _drive.IsConnectedAsync();
                 IsEditingCredentials = false;
                 ClientSecret = string.Empty;
-                StatusMessage = "Credenciales guardadas. Ahora conecta tu cuenta.";
-                ToastService.Success("Credenciales de Google guardadas", "Google Drive");
+                StatusMessage = Loc.T("Credenciales guardadas. Ahora conecta tu cuenta.");
+                ToastService.Success(Loc.T("Credenciales de Google guardadas"), Loc.T("Google Drive"));
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudieron guardar las credenciales: {ex.Message}";
+                StatusMessage = Loc.F("No se pudieron guardar las credenciales: {0}", ex.Message);
             }
             finally
             {
@@ -402,21 +410,21 @@ namespace DoItNow.ViewModels
             if (!HasCredentials)
             {
                 IsEditingCredentials = true;
-                StatusMessage = "Guarda primero las credenciales de Google.";
+                StatusMessage = Loc.T("Guarda primero las credenciales de Google.");
                 return;
             }
 
             try
             {
                 IsBusy = true;
-                StatusMessage = "Esperando la autorización en el navegador…";
+                StatusMessage = Loc.T("Esperando la autorización en el navegador…");
 
                 await _drive.ConnectAsync(url =>
                     Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }));
 
                 IsConnected = true;
-                StatusMessage = "Cuenta conectada. Ya puedes crear respaldos.";
-                ToastService.Success("Cuenta de Google conectada", "Google Drive");
+                StatusMessage = Loc.T("Cuenta conectada. Ya puedes crear respaldos.");
+                ToastService.Success(Loc.T("Cuenta de Google conectada"), Loc.T("Google Drive"));
 
                 await RefreshListAsync();
             }
@@ -443,11 +451,11 @@ namespace DoItNow.ViewModels
                 IsConnected = false;
                 Backups.Clear();
                 BackupCount = 0;
-                StatusMessage = "Cuenta desconectada. Los respaldos siguen en tu Drive.";
+                StatusMessage = Loc.T("Cuenta desconectada. Los respaldos siguen en tu Drive.");
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo desconectar: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo desconectar: {0}", ex.Message);
             }
             finally
             {
@@ -459,7 +467,7 @@ namespace DoItNow.ViewModels
         private void EditCredentials()
         {
             IsEditingCredentials = true;
-            StatusMessage = "Cambiar el Client ID desconecta la cuenta actual.";
+            StatusMessage = Loc.T("Cambiar el Client ID desconecta la cuenta actual.");
         }
 
         [RelayCommand]
@@ -472,7 +480,7 @@ namespace DoItNow.ViewModels
             }
             catch (Exception ex)
             {
-                StatusMessage = $"No se pudo abrir el navegador: {ex.Message}";
+                StatusMessage = Loc.F("No se pudo abrir el navegador: {0}", ex.Message);
             }
         }
 
@@ -484,7 +492,7 @@ namespace DoItNow.ViewModels
             {
                 if (!IsConnected)
                 {
-                    StatusMessage = "Conecta tu cuenta de Google primero.";
+                    StatusMessage = Loc.T("Conecta tu cuenta de Google primero.");
                     return null;
                 }
 
@@ -493,7 +501,7 @@ namespace DoItNow.ViewModels
 
             if (!HasFolder)
             {
-                StatusMessage = "Elige una carpeta de respaldo.";
+                StatusMessage = Loc.T("Elige una carpeta de respaldo.");
                 return null;
             }
 

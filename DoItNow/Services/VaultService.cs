@@ -1,4 +1,5 @@
 using DoItNow.Data;
+using DoItNow.Localization;
 using DoItNow.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -133,9 +134,9 @@ namespace DoItNow.Services
             await InitializeAsync();
 
             if (HasMasterPassword)
-                throw new InvalidOperationException("La bóveda ya tiene una contraseña maestra.");
+                throw new InvalidOperationException(Loc.T("La bóveda ya tiene una contraseña maestra."));
             if (_key == null)
-                throw new InvalidOperationException("La bóveda no está desbloqueada.");
+                throw new InvalidOperationException(Loc.T("La bóveda no está desbloqueada."));
 
             var salt = CryptoService.RandomBytes(CryptoService.SaltSize);
             var (verifier, newKey) = CryptoService.DeriveKeyMaterial(password, salt);
@@ -155,7 +156,7 @@ namespace DoItNow.Services
         {
             await InitializeAsync();
             if (!HasMasterPassword)
-                throw new InvalidOperationException("La bóveda no tiene contraseña maestra.");
+                throw new InvalidOperationException(Loc.T("La bóveda no tiene contraseña maestra."));
 
             var salt = Convert.FromBase64String(await RequiredSettingAsync(KeyMasterSalt));
             var iterations = ParseIterations(await RequiredSettingAsync(KeyMasterIterations));
@@ -183,7 +184,7 @@ namespace DoItNow.Services
         {
             await InitializeAsync();
             if (!HasMasterPassword || _key == null)
-                throw new InvalidOperationException("La bóveda no está desbloqueada con contraseña maestra.");
+                throw new InvalidOperationException(Loc.T("La bóveda no está desbloqueada con contraseña maestra."));
 
             var oldKey = _key;
             var newKey = CryptoService.RandomBytes(CryptoService.KeySize);
@@ -246,7 +247,7 @@ namespace DoItNow.Services
             EnsureUnlocked();
             if (entry == null) throw new ArgumentNullException(nameof(entry));
             if (string.IsNullOrWhiteSpace(entry.Title))
-                throw new InvalidOperationException("El título es obligatorio.");
+                throw new InvalidOperationException(Loc.T("El título es obligatorio."));
 
             using var db = new AppDbContext();
 
@@ -259,7 +260,7 @@ namespace DoItNow.Services
             else
             {
                 target = await db.VaultEntries.FindAsync(entry.Id)
-                    ?? throw new InvalidOperationException("La entrada ya no existe.");
+                    ?? throw new InvalidOperationException(Loc.T("La entrada ya no existe."));
             }
 
             target.Title = entry.Title.Trim();
@@ -300,11 +301,11 @@ namespace DoItNow.Services
             int entryId, string fileName, string contentType, byte[] content)
         {
             EnsureUnlocked();
-            if (entryId <= 0) throw new ArgumentException("La entrada no existe.", nameof(entryId));
+            if (entryId <= 0) throw new ArgumentException(Loc.T("La entrada no existe."), nameof(entryId));
             if (content == null) throw new ArgumentNullException(nameof(content));
             if (content.Length > MaxAttachmentBytes)
                 throw new InvalidOperationException(
-                    $"El archivo supera el límite de {MaxAttachmentBytes / (1024 * 1024)} MB.");
+                    Loc.F("El archivo supera el límite de {0} MB.", MaxAttachmentBytes / (1024 * 1024)));
 
             var safeName = Path.GetFileName(fileName ?? string.Empty);
             if (string.IsNullOrWhiteSpace(safeName))
@@ -312,7 +313,7 @@ namespace DoItNow.Services
 
             using var db = new AppDbContext();
             if (!await db.VaultEntries.AnyAsync(e => e.Id == entryId))
-                throw new InvalidOperationException("La entrada ya no existe.");
+                throw new InvalidOperationException(Loc.T("La entrada ya no existe."));
 
             var attachment = new VaultAttachment
             {
@@ -344,7 +345,7 @@ namespace DoItNow.Services
             var attachment = await db.VaultAttachments
                 .AsNoTracking()
                 .FirstOrDefaultAsync(a => a.Id == attachmentId)
-                ?? throw new InvalidOperationException("El archivo adjunto ya no existe.");
+                ?? throw new InvalidOperationException(Loc.T("El archivo adjunto ya no existe."));
 
             return CryptoService.DecryptFromBlob(attachment.EncryptedContent, _key!);
         }
@@ -448,7 +449,7 @@ namespace DoItNow.Services
 
             if (envelope == null ||
                 !string.Equals(envelope.Format, ExportFormat, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("El archivo no es una exportación válida de DoItNow.");
+                throw new InvalidOperationException(Loc.T("El archivo no es una exportación válida de DoItNow."));
 
             var salt = Convert.FromBase64String(envelope.Salt);
             var iterations = envelope.Iterations > 0 ? envelope.Iterations : CryptoService.DefaultIterations;
@@ -461,14 +462,14 @@ namespace DoItNow.Services
             }
             catch (CryptographicException)
             {
-                throw new InvalidOperationException("Contraseña incorrecta o archivo dañado.");
+                throw new InvalidOperationException(Loc.T("Contraseña incorrecta o archivo dañado."));
             }
 
             var payload = JsonSerializer.Deserialize<ExportPayload>(
                 Encoding.UTF8.GetString(plaintext), JsonOptions);
 
             if (payload?.Entries == null)
-                throw new InvalidOperationException("La exportación no contiene entradas.");
+                throw new InvalidOperationException(Loc.T("La exportación no contiene entradas."));
 
             using var db = new AppDbContext();
             var existing = await db.VaultEntries.ToListAsync();
@@ -549,7 +550,7 @@ namespace DoItNow.Services
         private void EnsureUnlocked()
         {
             if (_key == null)
-                throw new InvalidOperationException("La bóveda está bloqueada. Introduce la contraseña maestra.");
+                throw new InvalidOperationException(Loc.T("La bóveda está bloqueada. Introduce la contraseña maestra."));
         }
 
         private async Task ReencryptAllAsync(byte[] oldKey, byte[] newKey)
@@ -600,7 +601,7 @@ namespace DoItNow.Services
         {
             var value = await _settings.GetSettingAsync(key, string.Empty);
             if (string.IsNullOrWhiteSpace(value))
-                throw new InvalidOperationException($"Falta la configuración de la bóveda: {key}");
+                throw new InvalidOperationException(Loc.F("Falta la configuración de la bóveda: {0}", key));
             return value;
         }
 

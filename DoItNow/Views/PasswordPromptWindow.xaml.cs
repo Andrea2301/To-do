@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using DoItNow.Services;
 using System;
 using System.Windows;
@@ -35,19 +36,19 @@ namespace DoItNow.Views
 
             if (string.IsNullOrWhiteSpace(password))
             {
-                ShowError("Escribe una contraseña.");
+                ShowError(Loc.T("Escribe una contraseña."));
                 return;
             }
 
             if (_requireMinLength && password.Length < 8)
             {
-                ShowError("Usa al menos 8 caracteres para mayor seguridad.");
+                ShowError(Loc.T("Usa al menos 8 caracteres para mayor seguridad."));
                 return;
             }
 
             if (_confirm && !string.Equals(password, SecondPassword.Password, StringComparison.Ordinal))
             {
-                ShowError("Las contraseñas no coinciden.");
+                ShowError(Loc.T("Las contraseñas no coinciden."));
                 return;
             }
 

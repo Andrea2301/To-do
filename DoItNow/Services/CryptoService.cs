@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using System;
 using System.Security.Cryptography;
 using System.Text;
@@ -31,7 +32,7 @@ namespace DoItNow.Services
             string password, byte[] salt, int iterations = DefaultIterations)
         {
             if (string.IsNullOrEmpty(password))
-                throw new ArgumentException("La contraseña no puede estar vacía.", nameof(password));
+                throw new ArgumentException(Loc.T("La contraseña no puede estar vacía."), nameof(password));
 
             var material = Rfc2898DeriveBytes.Pbkdf2(
                 password, salt, iterations, HashAlgorithmName.SHA256, KeySize * 2);
@@ -87,7 +88,7 @@ namespace DoItNow.Services
         public static byte[] DecryptFromBlob(byte[] blob, byte[] key)
         {
             if (blob == null || blob.Length < 1 + NonceSize + TagSize || blob[0] != BlobVersion)
-                throw new CryptographicException("Formato de cifrado desconocido.");
+                throw new CryptographicException(Loc.T("Formato de cifrado desconocido."));
 
             var nonce = blob.AsSpan(1, NonceSize);
             var tag = blob.AsSpan(1 + NonceSize, TagSize);

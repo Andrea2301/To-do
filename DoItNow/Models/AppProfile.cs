@@ -1,3 +1,4 @@
+using DoItNow.Localization;
 using System;
 using System.Text.Json.Serialization;
 
@@ -37,12 +38,14 @@ namespace DoItNow.Models
                 : DisplayName.Trim()[..1].ToUpperInvariant();
 
         [JsonIgnore]
-        public string AccessLabel => HasPassword ? "Protegido con contraseña" : "Sin contraseña";
+        public string AccessLabel => HasPassword
+            ? Loc.T("Protegido con contraseña")
+            : Loc.T("Sin contraseña");
 
         [JsonIgnore]
         public string LastLoginLabel =>
             LastLoginAt is { } last
-                ? $"Última sesión: {last:dd MMM yyyy, HH:mm}"
-                : "Aún no has entrado con este perfil";
+                ? Loc.F("Última sesión: {0}", last.ToString("dd MMM yyyy, HH:mm"))
+                : Loc.T("Aún no has entrado con este perfil");
     }
 }
