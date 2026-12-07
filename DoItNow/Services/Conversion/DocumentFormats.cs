@@ -50,6 +50,18 @@ namespace DoItNow.Services.Conversion
     }
 
     /// <summary>
+    /// Opciones de conversión por archivo. Los valores nulos significan
+    /// "usa el comportamiento por defecto" (todas las páginas, primera hoja).
+    /// </summary>
+    public sealed class ConversionOptions
+    {
+        public string? PageRange { get; init; }
+        public string? SheetName { get; init; }
+
+        public static ConversionOptions Default { get; } = new();
+    }
+
+    /// <summary>
     /// Catálogo de formatos soportados y de las conversiones disponibles para cada uno.
     /// Todo se resuelve en local: ninguna operación toca la red.
     /// </summary>
@@ -109,11 +121,11 @@ namespace DoItNow.Services.Conversion
 
         public static IReadOnlyList<ConversionTarget> Targets(DocumentKind kind) => kind switch
         {
-            DocumentKind.Pdf => new[] { Txt, Markdown },
+            DocumentKind.Pdf => new[] { Txt, Markdown, Docx },
             DocumentKind.Word => new[] { Txt, Markdown },
-            DocumentKind.Excel => new[] { Csv, Json, Markdown, Html },
-            DocumentKind.Csv => new[] { Json, Markdown, Html, Xlsx },
-            DocumentKind.Json => new[] { Csv, Markdown, Html, Xlsx },
+            DocumentKind.Excel => new[] { Csv, Json, Markdown, Html, Docx },
+            DocumentKind.Csv => new[] { Json, Markdown, Html, Xlsx, Docx },
+            DocumentKind.Json => new[] { Csv, Markdown, Html, Xlsx, Docx },
             DocumentKind.Markdown => new[] { Html, Txt, Docx },
             DocumentKind.Text => new[] { Markdown, Html, Docx },
             _ => Array.Empty<ConversionTarget>()

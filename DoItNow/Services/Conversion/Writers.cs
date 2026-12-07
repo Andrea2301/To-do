@@ -110,6 +110,23 @@ namespace DoItNow.Services.Conversion
             main.Document.Save();
         }
 
+        /// <summary>
+        /// Escribe una tabla como documento Word real, sin pasar por Markdown.
+        /// Evita perder celdas que contengan barras verticales.
+        /// </summary>
+        public static void WriteTable(string path, TableData table)
+        {
+            using var document = WordprocessingDocument.Create(path, WordprocessingDocumentType.Document);
+
+            var main = document.AddMainDocumentPart();
+            main.Document = new W.Document(new W.Body());
+            var body = main.Document.Body!;
+
+            body.Append(CreateTable(table.Headers, table.Rows));
+
+            main.Document.Save();
+        }
+
         private static void AppendPlainText(W.Body body, string text)
         {
             foreach (var block in SplitBlocks(text))

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using DoItNow.Localization;
 using DoItNow.Services.Conversion;
+using System;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
@@ -10,6 +11,8 @@ namespace DoItNow.Models
     /// <summary>Archivo en la cola del convertidor.</summary>
     public partial class ConversionJob : ObservableObject
     {
+        private bool _inspected;
+
         public ConversionJob(string fullPath)
         {
             FullPath = fullPath;
@@ -18,6 +21,7 @@ namespace DoItNow.Models
             SizeLabel = FormatSize(fullPath);
             Targets = new ObservableCollection<ConversionTarget>(DocumentFormats.Targets(Kind));
             SelectedTarget = Targets.FirstOrDefault();
+            Info = DocumentInfo.Empty(Kind);
         }
 
         public string FullPath { get; }
@@ -27,6 +31,27 @@ namespace DoItNow.Models
         public string KindLabel => DocumentFormats.Label(Kind);
         public string SizeLabel { get; }
         public ObservableCollection<ConversionTarget> Targets { get; }
+
+        /// <summary>Metadatos del archivo; se cargan la primera vez que se inspecciona.</summary>
+        [ObservableProperty]
+        private DocumentInfo _info;
+
+        public ObservableCollection<DocumentInfoItem> InfoItems { get; } = new();
+        public ObservableCollection<string> AvailableSheets { get; } = new();
+
+        [ObservableProperty]
+        private string _pageRangeText = string.Empty;
+
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(HasPageRangeError))]
+        private string _pageRangeError = string.Empty;
+
+        [ObservableProperty]
+        private string? _selectedSheet;
+
+        public bool HasPageRangeError => !string.IsNullOrWhiteSpace(PageRangeError);
+        public bool SupportsPageRange => Kind == DocumentKind.Pdf;
+        public bool SupportsSheetSelection => AvailableSheets.Count > 1;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Subtitle))]
@@ -67,6 +92,97 @@ namespace DoItNow.Models
 
         public bool IsNotBusy => !IsBusy;
 
+        /// <summary>
+        /// Carga metadatos una sola vez. Se llama al seleccionar el archivo y antes
+        /// de convertir, para que los archivos no seleccionados no paguen el coste.
+        /// </summary>
+        public void EnsureInspected()
+        {
+            if (_inspected) return;
+
+            Info = DocumentInspector.Inspect(FullPath);
+
+            AvailableSheets.Clear();
+            foreach (var sheet in Info.SheetNames)
+                AvailableSheets.Add(sheet);
+
+            SelectedSheet = AvailableSheets.FirstOrDefault();
+
+            _inspected = true;
+
+            RefreshInfoItems();
+            ValidatePageRange();
+
+            OnPropertyChanged(nameof(SupportsSheetSelection));
+        }
+
+        /// <summary>
+        /// Al cambiar de hoja se recalculan filas y columnas para que el inspector
+        /// no siga describiendo la primera hoja del libro.
+        /// </summary>
+        partial void OnSelectedSheetChanged(string? value)
+        {
+            if (!_inspected || Kind != DocumentKind.Excel || string.IsNullOrEmpty(value)) return;
+
+            try
+            {
+                var table = ExcelSheetReader.Read(FullPath, value);
+
+                Info = Info with
+                {
+                    RowCount = table.Rows.Count,
+                    ColumnCount = Math.Max(
+                        table.Headers.Count,
+                        table.Rows.Count == 0 ? 0 : table.Rows.Max(row => row.Length))
+                };
+
+                RefreshInfoItems();
+            }
+            catch
+            {
+                // La inspección nunca debe bloquear la conversión.
+            }
+        }
+
+        public void RefreshInfoItems()
+        {
+            InfoItems.Clear();
+
+            foreach (var item in Info.BuildItems())
+                InfoItems.Add(item);
+        }
+
+        /// <summary>Opciones efectivas para este archivo, ya validadas.</summary>
+        public ConversionOptions BuildOptions()
+        {
+            EnsureInspected();
+            ValidatePageRange();
+
+            if (HasPageRangeError)
+                throw new InvalidOperationException(PageRangeError);
+
+            return new ConversionOptions
+            {
+                PageRange = SupportsPageRange ? PageRangeText : null,
+                SheetName = SelectedSheet
+            };
+        }
+
+        partial void OnPageRangeTextChanged(string value) => ValidatePageRange();
+
+        private void ValidatePageRange()
+        {
+            if (!SupportsPageRange)
+            {
+                PageRangeError = string.Empty;
+                return;
+            }
+
+            PageRangeError = PageSelection.TryParse(PageRangeText, Info.PageCount ?? 0, out _, out var error)
+                ? string.Empty
+                : error ?? Loc.T("Rango de páginas no válido.");
+        }
+
         /// <summary>Recalcula la etiqueta de formato y el subtítulo tras cambiar de idioma.</summary>
         public void RefreshLocalization()
         {
@@ -77,24 +193,16 @@ namespace DoItNow.Models
                 target.RefreshLocalization();
 
             OnPropertyChanged(nameof(Targets));
+
+            RefreshInfoItems();
+            ValidatePageRange();
         }
 
         private static string FormatSize(string path)
         {
             try
             {
-                var bytes = new FileInfo(path).Length;
-                string[] units = { "B", "KB", "MB", "GB" };
-                double size = bytes;
-                var unit = 0;
-
-                while (size >= 1024 && unit < units.Length - 1)
-                {
-                    size /= 1024;
-                    unit++;
-                }
-
-                return unit == 0 ? $"{bytes} B" : $"{size:0.#} {units[unit]}";
+                return SizeFormatter.Format(new FileInfo(path).Length);
             }
             catch
             {

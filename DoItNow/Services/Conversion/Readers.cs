@@ -16,27 +16,32 @@ namespace DoItNow.Services.Conversion
     /// <summary>Lectura de texto plano con detección de codificación (UTF-8, UTF-16 o ANSI).</summary>
     public static class TextFileReader
     {
-        public static string Read(string path)
+        public readonly record struct TextFileContent(string Text, string EncodingName);
+
+        public static string Read(string path) => ReadWithEncoding(path).Text;
+
+        /// <summary>Lee el archivo y devuelve también la codificación detectada.</summary>
+        public static TextFileContent ReadWithEncoding(string path)
         {
             var bytes = File.ReadAllBytes(path);
 
             if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
-                return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+                return new TextFileContent(Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3), "UTF-8");
 
             if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
-                return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+                return new TextFileContent(Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2), "UTF-16 LE");
 
             if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
-                return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+                return new TextFileContent(Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2), "UTF-16 BE");
 
             try
             {
-                return new UTF8Encoding(false, true).GetString(bytes);
+                return new TextFileContent(new UTF8Encoding(false, true).GetString(bytes), "UTF-8");
             }
             catch (DecoderFallbackException)
             {
                 // Archivos guardados con la página de códigos de Windows (habitual en Excel/Notepad en español).
-                return Encoding.Latin1.GetString(bytes);
+                return new TextFileContent(Encoding.Latin1.GetString(bytes), "Latin-1");
             }
         }
     }
@@ -44,16 +49,18 @@ namespace DoItNow.Services.Conversion
     /// <summary>Extrae texto de PDF con PdfPig (100% local).</summary>
     public static class PdfTextReader
     {
-        public static string Read(string path, bool addPageMarkers)
+        public static string Read(
+            string path,
+            bool addPageMarkers,
+            IReadOnlyList<int>? pages = null)
         {
             using var document = PdfDocument.Open(path);
+
+            var selectedPages = pages ?? Enumerable.Range(1, document.NumberOfPages).ToArray();
             var sb = new StringBuilder();
-            var pageNumber = 0;
 
-            foreach (var page in document.GetPages())
+            foreach (var pageNumber in selectedPages)
             {
-                pageNumber++;
-
                 if (sb.Length > 0) sb.AppendLine().AppendLine();
 
                 if (addPageMarkers)
@@ -61,7 +68,7 @@ namespace DoItNow.Services.Conversion
                     sb.AppendLine($"<!-- página {pageNumber} -->");
                 }
 
-                var text = ContentOrderTextExtractor.GetText(page);
+                var text = ContentOrderTextExtractor.GetText(document.GetPage(pageNumber));
                 sb.Append(text.TrimEnd());
             }
 
@@ -72,6 +79,26 @@ namespace DoItNow.Services.Conversion
         {
             using var document = PdfDocument.Open(path);
             return document.NumberOfPages;
+        }
+
+        /// <summary>
+        /// Cuenta páginas y comprueba si las primeras tienen texto seleccionable.
+        /// Evita leer un PDF completo solo para el inspector.
+        /// </summary>
+        public static (int PageCount, bool HasSelectableText) ReadInfo(string path)
+        {
+            using var document = PdfDocument.Open(path);
+
+            var pageCount = document.NumberOfPages;
+            var pagesToCheck = Math.Min(pageCount, 3);
+
+            for (var pageNumber = 1; pageNumber <= pagesToCheck; pageNumber++)
+            {
+                if (!string.IsNullOrWhiteSpace(ContentOrderTextExtractor.GetText(document.GetPage(pageNumber))))
+                    return (pageCount, true);
+            }
+
+            return (pageCount, false);
         }
     }
 
@@ -189,6 +216,18 @@ namespace DoItNow.Services.Conversion
     /// <summary>Lee la primera hoja de un XLSX (OpenXml, sin dependencias nativas).</summary>
     public static class ExcelSheetReader
     {
+        /// <summary>Nombres de todas las hojas del libro, en orden.</summary>
+        public static IReadOnlyList<string> SheetNames(string path)
+        {
+            using var document = SpreadsheetDocument.Open(path, false);
+
+            return document.WorkbookPart?.Workbook?.Sheets?
+                .Elements<Sheet>()
+                .Select(sheet => sheet.Name?.Value ?? string.Empty)
+                .Where(name => name.Length > 0)
+                .ToList() ?? new List<string>();
+        }
+
         public static TableData Read(string path, string? sheetName = null)
         {
             var table = new TableData();
@@ -272,6 +311,31 @@ namespace DoItNow.Services.Conversion
             }
 
             return index - 1;
+        }
+    }
+
+    /// <summary>
+    /// Extrae texto plano de cualquier formato soportado reutilizando los
+    /// mismos lectores que el convertidor. Se usa en «Extraer tareas (IA)».
+    /// </summary>
+    public static class DocumentTextExtractor
+    {
+        public static string Extract(string path)
+        {
+            var kind = DocumentFormats.Detect(path);
+
+            return kind switch
+            {
+                DocumentKind.Pdf => PdfTextReader.Read(path, addPageMarkers: false),
+                DocumentKind.Word => WordTextReader.Read(path).PlainText,
+                DocumentKind.Excel => Tabular.ToMarkdownTable(ExcelSheetReader.Read(path)),
+                DocumentKind.Csv => Tabular.ToMarkdownTable(
+                    Tabular.ParseDelimited(TextFileReader.Read(path))),
+                DocumentKind.Json => Tabular.ToMarkdownTable(
+                    Tabular.FromJson(TextFileReader.Read(path))),
+                DocumentKind.Markdown or DocumentKind.Text => TextFileReader.Read(path),
+                _ => TextFileReader.Read(path)
+            };
         }
     }
 }

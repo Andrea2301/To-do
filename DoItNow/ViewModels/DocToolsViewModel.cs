@@ -10,7 +10,6 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace DoItNow.ViewModels
@@ -93,6 +92,8 @@ namespace DoItNow.ViewModels
 
         partial void OnSelectedJobChanged(ConversionJob? value)
         {
+            value?.EnsureInspected();
+
             PreviewTitle = value is null
                 ? Loc.T("Sin archivo seleccionado")
                 : value.OutputPath is { Length: > 0 } output
@@ -260,10 +261,14 @@ namespace DoItNow.ViewModels
 
                     try
                     {
+                        job.EnsureInspected();
+                        var options = job.BuildOptions();
+
                         var result = await DocumentConverter.ConvertAsync(
                             job.FullPath,
                             job.SelectedTarget,
-                            UseSourceFolder ? null : OutputFolder);
+                            UseSourceFolder ? null : OutputFolder,
+                            options);
 
                         job.OutputPath = result.OutputPath;
                         job.Preview = result.Preview;
@@ -336,7 +341,7 @@ namespace DoItNow.ViewModels
             var dialog = new OpenFileDialog
             {
                 Title = Loc.T("Seleccionar documento"),
-                Filter = Loc.T("Documentos (*.txt;*.md;*.json;*.csv)|*.txt;*.md;*.json;*.csv|Todos los archivos (*.*)|*.*")
+                Filter = DocumentFormats.FileFilter
             };
 
             if (dialog.ShowDialog() == true)
@@ -351,8 +356,15 @@ namespace DoItNow.ViewModels
             {
                 SelectedFilePath = path;
                 FileName = Path.GetFileName(path);
-                var text = File.ReadAllText(path, Encoding.UTF8);
+                var text = DocumentTextExtractor.Extract(path);
                 ExtractedText = text;
+
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    WordCount = 0;
+                    StatusMessage = Loc.T("El documento no contiene texto extraíble.");
+                    return;
+                }
 
                 var words = text.Split(new[] { ' ', '\r', '\n', '\t' }, StringSplitOptions.RemoveEmptyEntries);
                 WordCount = words.Length;

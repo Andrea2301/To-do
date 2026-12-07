@@ -81,8 +81,8 @@ namespace DoItNow.Tests
                     }
                 }
 
-                // PDF 2 + Word 2 + Excel 4 + CSV 4 + JSON 4 + Markdown 3 + Text 3 = 22
-                Assert.Equal(22, results.Count);
+                // PDF 3 + Word 2 + Excel 5 + CSV 5 + JSON 5 + Markdown 3 + Text 3 = 26
+                Assert.Equal(26, results.Count);
             }
             finally
             {
@@ -112,15 +112,19 @@ namespace DoItNow.Tests
                 DocumentKind.Csv, DocumentKind.Json, DocumentKind.Markdown, DocumentKind.Text
             };
 
-            Assert.Equal(22, kinds.Sum(k => DocumentFormats.Targets(k).Count));
+            Assert.Equal(26, kinds.Sum(k => DocumentFormats.Targets(k).Count));
             Assert.All(kinds, k => Assert.True(DocumentFormats.IsSupported(k)));
         }
 
         [Theory]
+        [InlineData(DocumentKind.Pdf, "docx")]
+        [InlineData(DocumentKind.Excel, "docx")]
         [InlineData(DocumentKind.Excel, "md")]
         [InlineData(DocumentKind.Excel, "html")]
+        [InlineData(DocumentKind.Csv, "docx")]
         [InlineData(DocumentKind.Csv, "html")]
         [InlineData(DocumentKind.Csv, "xlsx")]
+        [InlineData(DocumentKind.Json, "docx")]
         [InlineData(DocumentKind.Json, "md")]
         [InlineData(DocumentKind.Json, "html")]
         [InlineData(DocumentKind.Json, "xlsx")]

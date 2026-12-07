@@ -27,6 +27,7 @@ namespace DoItNow.Services.Conversion
             string inputPath,
             ConversionTarget target,
             string? outputFolder = null,
+            ConversionOptions? options = null,
             CancellationToken cancellationToken = default)
         {
             return Task.Run(() =>
@@ -47,7 +48,7 @@ namespace DoItNow.Services.Conversion
 
                 try
                 {
-                    return ConvertCore(inputPath, kind, target, outputPath);
+                    return ConvertCore(inputPath, kind, target, outputPath, options ?? ConversionOptions.Default);
                 }
                 catch (NotSupportedException)
                 {
@@ -68,14 +69,15 @@ namespace DoItNow.Services.Conversion
             string inputPath,
             DocumentKind kind,
             ConversionTarget target,
-            string outputPath)
+            string outputPath,
+            ConversionOptions options)
         {
             switch (target.Extension)
             {
                 // Salidas binarias: se generan con OpenXml, no como texto.
                 case "xlsx":
                 {
-                    var table = BuildTable(inputPath, kind);
+                    var table = BuildTable(inputPath, kind, options.SheetName);
                     if (table.IsEmpty) throw EmptyContent(kind);
 
                     XlsxWriter.Write(outputPath, table);
@@ -88,7 +90,25 @@ namespace DoItNow.Services.Conversion
 
                 case "docx":
                 {
-                    var (source, isMarkdown) = BuildDocxSource(inputPath, kind);
+                    // Excel/CSV/JSON se escriben como tabla nativa de Word.
+                    if (kind is DocumentKind.Excel or DocumentKind.Csv or DocumentKind.Json)
+                    {
+                        var table = BuildTable(inputPath, kind, options.SheetName);
+                        if (table.IsEmpty) throw EmptyContent(kind);
+
+                        DocxWriter.WriteTable(outputPath, table);
+
+                        return new ConversionResult(
+                            outputPath,
+                            TrimPreview(Tabular.ToMarkdownTable(table)),
+                            CountCharacters(table));
+                    }
+
+                    var pages = kind == DocumentKind.Pdf && !string.IsNullOrWhiteSpace(options.PageRange)
+                        ? ResolvePages(inputPath, options.PageRange)
+                        : null;
+
+                    var (source, isMarkdown) = BuildDocxSource(inputPath, kind, pages);
                     if (string.IsNullOrWhiteSpace(source)) throw EmptyContent(kind);
 
                     DocxWriter.Write(outputPath, source, isMarkdown);
@@ -99,7 +119,13 @@ namespace DoItNow.Services.Conversion
 
                 default:
                 {
-                    var (content, preview) = BuildContent(inputPath, kind, target.Key);
+                    var pages = kind == DocumentKind.Pdf && !string.IsNullOrWhiteSpace(options.PageRange)
+                        ? ResolvePages(inputPath, options.PageRange)
+                        : null;
+
+                    var (content, preview) = BuildContent(
+                        inputPath, kind, target.Key, pages, options.SheetName);
+
                     if (string.IsNullOrWhiteSpace(content)) throw EmptyContent(kind);
 
                     File.WriteAllText(outputPath, content, new UTF8Encoding(false));
@@ -109,20 +135,35 @@ namespace DoItNow.Services.Conversion
             }
         }
 
-        private static (string Content, string Preview) BuildContent(string path, DocumentKind kind, string targetKey)
+        private static IReadOnlyList<int> ResolvePages(string path, string pageRange)
+        {
+            var pageCount = PdfTextReader.CountPages(path);
+
+            if (!PageSelection.TryParse(pageRange, pageCount, out var pages, out var error))
+                throw new InvalidOperationException(error);
+
+            return pages;
+        }
+
+        private static (string Content, string Preview) BuildContent(
+            string path,
+            DocumentKind kind,
+            string targetKey,
+            IReadOnlyList<int>? pages,
+            string? sheetName)
         {
             return (kind, targetKey) switch
             {
-                (DocumentKind.Pdf, "txt") => Simple(PdfTextReader.Read(path, addPageMarkers: false)),
-                (DocumentKind.Pdf, "md") => Simple(PdfTextReader.Read(path, addPageMarkers: true)),
+                (DocumentKind.Pdf, "txt") => Simple(PdfTextReader.Read(path, addPageMarkers: false, pages)),
+                (DocumentKind.Pdf, "md") => Simple(PdfTextReader.Read(path, addPageMarkers: true, pages)),
 
                 (DocumentKind.Word, "txt") => Simple(WordTextReader.Read(path).PlainText),
                 (DocumentKind.Word, "md") => Simple(WordTextReader.Read(path).Markdown),
 
-                (DocumentKind.Excel, "csv") => Simple(Tabular.ToCsv(ExcelSheetReader.Read(path))),
-                (DocumentKind.Excel, "json") => Simple(Tabular.ToJson(ExcelSheetReader.Read(path))),
-                (DocumentKind.Excel, "md") => Simple(Tabular.ToMarkdownTable(ExcelSheetReader.Read(path))),
-                (DocumentKind.Excel, "html") => TableHtml(ExcelSheetReader.Read(path)),
+                (DocumentKind.Excel, "csv") => Simple(Tabular.ToCsv(ExcelSheetReader.Read(path, sheetName))),
+                (DocumentKind.Excel, "json") => Simple(Tabular.ToJson(ExcelSheetReader.Read(path, sheetName))),
+                (DocumentKind.Excel, "md") => Simple(Tabular.ToMarkdownTable(ExcelSheetReader.Read(path, sheetName))),
+                (DocumentKind.Excel, "html") => TableHtml(ExcelSheetReader.Read(path, sheetName)),
 
                 (DocumentKind.Csv, "json") => Simple(Tabular.ToJson(
                     Tabular.ParseDelimited(TextFileReader.Read(path)))),
@@ -150,9 +191,9 @@ namespace DoItNow.Services.Conversion
             };
         }
 
-        private static TableData BuildTable(string path, DocumentKind kind) => kind switch
+        private static TableData BuildTable(string path, DocumentKind kind, string? sheetName) => kind switch
         {
-            DocumentKind.Excel => ExcelSheetReader.Read(path),
+            DocumentKind.Excel => ExcelSheetReader.Read(path, sheetName),
             DocumentKind.Csv => Tabular.ParseDelimited(TextFileReader.Read(path)),
             DocumentKind.Json => Tabular.FromJson(TextFileReader.Read(path)),
             _ => throw new NotSupportedException(
@@ -160,8 +201,12 @@ namespace DoItNow.Services.Conversion
                     DocumentFormats.Label(kind), "XLSX"))
         };
 
-        private static (string Source, bool IsMarkdown) BuildDocxSource(string path, DocumentKind kind) => kind switch
+        private static (string Source, bool IsMarkdown) BuildDocxSource(
+            string path,
+            DocumentKind kind,
+            IReadOnlyList<int>? pages) => kind switch
         {
+            DocumentKind.Pdf => (PdfTextReader.Read(path, addPageMarkers: false, pages), false),
             DocumentKind.Markdown => (TextFileReader.Read(path), true),
             DocumentKind.Text => (TextFileReader.Read(path), false),
             _ => throw new NotSupportedException(

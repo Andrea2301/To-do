@@ -633,8 +633,8 @@ namespace DoItNow.Localization
                 ["{0} convertido(s) · {1} con error."] = "{0} converted · {1} failed.",
                 ["Conversión completada"] = "Conversion complete",
                 ["Seleccionar documento"] = "Select document",
-                ["Documentos (*.txt;*.md;*.json;*.csv)|*.txt;*.md;*.json;*.csv|Todos los archivos (*.*)|*.*"] =
-                    "Documents (*.txt;*.md;*.json;*.csv)|*.txt;*.md;*.json;*.csv|All files (*.*)|*.*",
+                ["El documento no contiene texto extraíble."] =
+                    "The document contains no extractable text.",
                 ["✓ Archivo cargado ({0} palabras). Listo para analizar."] =
                     "✓ File loaded ({0} words). Ready to analyze.",
                 ["⚠ Error al leer archivo: {0}"] = "⚠ Error reading file: {0}",
@@ -842,6 +842,36 @@ namespace DoItNow.Localization
                 ["HTML está soportado como salida, no como entrada."] =
                     "HTML is supported as output, not as input.",
                 ["Formato {0} no soportado."] = "Format {0} is not supported.",
+
+                // ── Inspector y opciones de conversión ─────────────────────
+                ["Formato"] = "Format",
+                ["Tamaño"] = "Size",
+                ["Páginas"] = "Pages",
+                ["{0} página"] = "{0} page",
+                ["{0} páginas"] = "{0} pages",
+                ["Hojas"] = "Sheets",
+                ["{0} hoja"] = "{0} sheet",
+                ["{0} hojas"] = "{0} sheets",
+                ["Tabla"] = "Table",
+                ["{0} filas · {1} columnas"] = "{0} rows · {1} columns",
+                ["Palabras"] = "Words",
+                ["Codificación"] = "Encoding",
+                ["Delimitador"] = "Delimiter",
+                ["Aviso"] = "Warning",
+                ["PDF sin capa de texto: necesita OCR para extraer contenido."] =
+                    "PDF without a text layer: OCR is required to extract its content.",
+                ["coma (,)"] = "comma (,)",
+                ["punto y coma (;)"] = "semicolon (;)",
+                ["tabulador"] = "tab",
+                ["barra vertical (|)"] = "pipe (|)",
+                ["El PDF no tiene páginas."] = "The PDF has no pages.",
+                ["Rango no válido: {0}"] = "Invalid range: {0}",
+                ["El rango {0} supera las {1} páginas."] = "Range {0} exceeds the {1} pages.",
+                ["Indica al menos una página."] = "Select at least one page.",
+                ["Rango de páginas no válido."] = "Invalid page range.",
+                ["Páginas a convertir"] = "Pages to convert",
+                ["Vacío = todas. Ejemplo: 1-3,5"] = "Empty = all. Example: 1-3,5",
+                ["Hoja a convertir"] = "Sheet to convert",
 
                 // ── Bóveda ─────────────────────────────────────────────────
                 ["La bóveda ya tiene una contraseña maestra."] =
