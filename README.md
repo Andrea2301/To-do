@@ -72,9 +72,9 @@ screenshots.
 - **Offline document conversion** — convert PDF, Word, Excel, CSV, JSON, Markdown and
   plain text entirely on your machine across 26 routes: tabular data to XLSX or real Word
   tables, TXT/Markdown to DOCX, and PDF to text, Markdown or Word (text content, not
-  layout). Inspect each file, choose PDF page ranges and Excel sheets before converting.
-  Batch queue, drag and drop, live preview and a configurable destination folder. No
-  uploads, no accounts, no third-party services.
+  layout). Inspect each file, choose PDF page ranges, Excel sheets and CSV delimiters or
+  encodings before converting. Batch queue, drag and drop, live preview and a configurable
+  destination folder. No uploads, no accounts, no third-party services.
 - **Local profiles with optional password** — a sign-in screen keeps separate workspaces
   on the same machine. Each profile owns its database, settings, chat history and vault;
   the password is stored only as a PBKDF2-SHA256 verifier. The first profile adopts any
@@ -248,10 +248,11 @@ One module with two modes, switched from a segmented control at the top:
     XLSX or real Word tables, TXT/Markdown to DOCX, and PDF to TXT/MD/DOCX. PDF → DOCX
     keeps the extracted text, not the original layout; scanned PDFs are flagged because
     they need OCR. The inspector shows format, size, pages, rows/sheets and encoding, and
-    lets you pick a PDF page range or an Excel sheet before converting. The XLSX and DOCX
-    writers use OpenXML, the same library that reads Word and Excel. Queue several files,
-    drag and drop them, preview the result and choose the destination folder. Nothing is
-    uploaded.
+    lets you pick a PDF page range, an Excel sheet, or a CSV input delimiter and encoding
+    (auto, comma, semicolon, tab or pipe; UTF-8, UTF-16 LE or Windows-1252) before
+    converting. The XLSX and DOCX writers use OpenXML, the same library that reads Word and
+    Excel. Queue several files, drag and drop them, preview the result and choose the
+    destination folder. Nothing is uploaded.
   - **Extract tasks** — load a text-like document, preview it, and ask the active AI
     provider to extract tasks or summarize its content.
 

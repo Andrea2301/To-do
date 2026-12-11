@@ -418,6 +418,141 @@ namespace DoItNow.Tests
             }
         }
 
+        [Fact]
+        public void CsvForcedDelimiterOverridesDetection()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = Path.Combine(root, "datos.csv");
+                File.WriteAllText(path, "a;b,c\n1;2,3\n", new UTF8Encoding(false));
+
+                var table = Tabular.ParseDelimited(
+                    TextFileReader.Read(path), forcedDelimiter: ';');
+
+                Assert.Equal(new[] { "a", "b,c" }, table.Headers);
+                Assert.Single(table.Rows);
+                Assert.Equal(new[] { "1", "2,3" }, table.Rows[0]);
+            }
+            finally
+            {
+                Cleanup(root);
+            }
+        }
+
+        [Fact]
+        public async Task CsvForcedWindows1252ReadsEuroSign()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = Path.Combine(root, "precios.csv");
+                File.WriteAllBytes(path,
+                    Encoding.ASCII.GetBytes("ciudad\nBogot")
+                        .Concat(new byte[] { 0xE1, 0x20, 0x80, 0x0A })
+                        .ToArray());
+
+                var target = DocumentFormats.Targets(DocumentKind.Csv).Single(t => t.Key == "md");
+                var result = await DocumentConverter.ConvertAsync(
+                    path, target, root,
+                    new ConversionOptions { CsvEncoding = "Windows-1252" });
+
+                var content = await File.ReadAllTextAsync(result.OutputPath);
+
+                Assert.Contains("Bogotá €", content);
+            }
+            finally
+            {
+                Cleanup(root);
+            }
+        }
+
+        [Fact]
+        public async Task CsvOutputHonoursRequestedDelimiter()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = WriteXlsx(Path.Combine(root, "libro.xlsx"),
+                    ("Datos", new[] { new[] { "nombre", "ciudad" }, new[] { "Ana", "Madrid" } }));
+
+                var target = DocumentFormats.Targets(DocumentKind.Excel).Single(t => t.Key == "csv");
+                var result = await DocumentConverter.ConvertAsync(
+                    path, target, root, new ConversionOptions { CsvDelimiter = ';' });
+
+                var content = await File.ReadAllTextAsync(result.OutputPath);
+
+                Assert.Contains("nombre;ciudad", content);
+                Assert.Contains("Ana;Madrid", content);
+            }
+            finally
+            {
+                Cleanup(root);
+            }
+        }
+
+        [Fact]
+        public void ToCsvQuotesCellsContainingCustomDelimiter()
+        {
+            var table = new TableData();
+            table.Headers.AddRange(new[] { "nombre", "nota" });
+            table.Rows.Add(new[] { "Ana", "uno;dos" });
+
+            var csv = Tabular.ToCsv(table, ';');
+
+            Assert.Contains("nombre;nota", csv);
+            Assert.Contains("Ana;\"uno;dos\"", csv);
+        }
+
+        [Fact]
+        public void ConversionJobMapsCsvOptions()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = Path.Combine(root, "datos.csv");
+                File.WriteAllText(path, "a;b\n1;2\n", new UTF8Encoding(false));
+
+                var job = new ConversionJob(path);
+                job.EnsureInspected();
+
+                Assert.True(job.SupportsCsvOptions);
+                Assert.False(job.SupportsPageRange);
+
+                job.CsvDelimiterIndex = 3; // tabulador
+                job.CsvEncodingIndex = 3;  // Windows-1252
+
+                var options = job.BuildOptions();
+
+                Assert.Equal('\t', options.CsvDelimiter);
+                Assert.Equal("Windows-1252", options.CsvEncoding);
+            }
+            finally
+            {
+                Cleanup(root);
+            }
+        }
+
+        [Fact]
+        public async Task ScannedPdfConversionMentionsOcr()
+        {
+            var root = TempRoot();
+            try
+            {
+                var path = WritePdf(Path.Combine(root, "escaneado.pdf"), string.Empty);
+                var target = DocumentFormats.Targets(DocumentKind.Pdf).Single(t => t.Key == "txt");
+
+                var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                    DocumentConverter.ConvertAsync(path, target, root));
+
+                Assert.Contains("OCR", error.Message);
+            }
+            finally
+            {
+                Cleanup(root);
+            }
+        }
+
         // ---------- Utilidades ----------
 
         private static string TempRoot()

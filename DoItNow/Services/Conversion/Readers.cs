@@ -18,12 +18,28 @@ namespace DoItNow.Services.Conversion
     {
         public readonly record struct TextFileContent(string Text, string EncodingName);
 
+        static TextFileReader()
+        {
+            // Windows-1252 no viene activa por defecto en .NET; hace falta registrarla.
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        }
+
         public static string Read(string path) => ReadWithEncoding(path).Text;
 
-        /// <summary>Lee el archivo y devuelve también la codificación detectada.</summary>
-        public static TextFileContent ReadWithEncoding(string path)
+        /// <summary>
+        /// Lee el archivo y devuelve también la codificación detectada.
+        /// Si se indica una codificación, se usa esa en lugar de detectarla.
+        /// </summary>
+        public static TextFileContent ReadWithEncoding(string path, string? forcedEncoding = null)
         {
             var bytes = File.ReadAllBytes(path);
+
+            if (!string.IsNullOrWhiteSpace(forcedEncoding))
+            {
+                var forced = ResolveEncoding(forcedEncoding);
+                var text = forced.GetString(bytes).TrimStart('\uFEFF');
+                return new TextFileContent(text, forcedEncoding);
+            }
 
             if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
                 return new TextFileContent(Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3), "UTF-8");
@@ -44,6 +60,15 @@ namespace DoItNow.Services.Conversion
                 return new TextFileContent(Encoding.Latin1.GetString(bytes), "Latin-1");
             }
         }
+
+        private static Encoding ResolveEncoding(string name) => name switch
+        {
+            "UTF-8" => new UTF8Encoding(false),
+            "UTF-16 LE" => Encoding.Unicode,
+            "Windows-1252" => Encoding.GetEncoding(1252),
+            "Latin-1" => Encoding.Latin1,
+            _ => new UTF8Encoding(false)
+        };
     }
 
     /// <summary>Extrae texto de PDF con PdfPig (100% local).</summary>

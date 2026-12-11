@@ -77,7 +77,7 @@ namespace DoItNow.Services.Conversion
                 // Salidas binarias: se generan con OpenXml, no como texto.
                 case "xlsx":
                 {
-                    var table = BuildTable(inputPath, kind, options.SheetName);
+                    var table = BuildTable(inputPath, kind, options);
                     if (table.IsEmpty) throw EmptyContent(kind);
 
                     XlsxWriter.Write(outputPath, table);
@@ -93,7 +93,7 @@ namespace DoItNow.Services.Conversion
                     // Excel/CSV/JSON se escriben como tabla nativa de Word.
                     if (kind is DocumentKind.Excel or DocumentKind.Csv or DocumentKind.Json)
                     {
-                        var table = BuildTable(inputPath, kind, options.SheetName);
+                        var table = BuildTable(inputPath, kind, options);
                         if (table.IsEmpty) throw EmptyContent(kind);
 
                         DocxWriter.WriteTable(outputPath, table);
@@ -124,7 +124,7 @@ namespace DoItNow.Services.Conversion
                         : null;
 
                     var (content, preview) = BuildContent(
-                        inputPath, kind, target.Key, pages, options.SheetName);
+                        inputPath, kind, target.Key, pages, options);
 
                     if (string.IsNullOrWhiteSpace(content)) throw EmptyContent(kind);
 
@@ -150,7 +150,7 @@ namespace DoItNow.Services.Conversion
             DocumentKind kind,
             string targetKey,
             IReadOnlyList<int>? pages,
-            string? sheetName)
+            ConversionOptions options)
         {
             return (kind, targetKey) switch
             {
@@ -160,20 +160,18 @@ namespace DoItNow.Services.Conversion
                 (DocumentKind.Word, "txt") => Simple(WordTextReader.Read(path).PlainText),
                 (DocumentKind.Word, "md") => Simple(WordTextReader.Read(path).Markdown),
 
-                (DocumentKind.Excel, "csv") => Simple(Tabular.ToCsv(ExcelSheetReader.Read(path, sheetName))),
-                (DocumentKind.Excel, "json") => Simple(Tabular.ToJson(ExcelSheetReader.Read(path, sheetName))),
-                (DocumentKind.Excel, "md") => Simple(Tabular.ToMarkdownTable(ExcelSheetReader.Read(path, sheetName))),
-                (DocumentKind.Excel, "html") => TableHtml(ExcelSheetReader.Read(path, sheetName)),
+                (DocumentKind.Excel, "csv") => Simple(Tabular.ToCsv(
+                    ExcelSheetReader.Read(path, options.SheetName), options.CsvDelimiter ?? ',')),
+                (DocumentKind.Excel, "json") => Simple(Tabular.ToJson(ExcelSheetReader.Read(path, options.SheetName))),
+                (DocumentKind.Excel, "md") => Simple(Tabular.ToMarkdownTable(ExcelSheetReader.Read(path, options.SheetName))),
+                (DocumentKind.Excel, "html") => TableHtml(ExcelSheetReader.Read(path, options.SheetName)),
 
-                (DocumentKind.Csv, "json") => Simple(Tabular.ToJson(
-                    Tabular.ParseDelimited(TextFileReader.Read(path)))),
-                (DocumentKind.Csv, "md") => Simple(Tabular.ToMarkdownTable(
-                    Tabular.ParseDelimited(TextFileReader.Read(path)))),
-                (DocumentKind.Csv, "html") => TableHtml(
-                    Tabular.ParseDelimited(TextFileReader.Read(path))),
+                (DocumentKind.Csv, "json") => Simple(Tabular.ToJson(ReadCsvTable(path, options))),
+                (DocumentKind.Csv, "md") => Simple(Tabular.ToMarkdownTable(ReadCsvTable(path, options))),
+                (DocumentKind.Csv, "html") => TableHtml(ReadCsvTable(path, options)),
 
                 (DocumentKind.Json, "csv") => Simple(Tabular.ToCsv(
-                    Tabular.FromJson(TextFileReader.Read(path)))),
+                    Tabular.FromJson(TextFileReader.Read(path)), options.CsvDelimiter ?? ',')),
                 (DocumentKind.Json, "md") => Simple(Tabular.ToMarkdownTable(
                     Tabular.FromJson(TextFileReader.Read(path)))),
                 (DocumentKind.Json, "html") => TableHtml(
@@ -191,15 +189,25 @@ namespace DoItNow.Services.Conversion
             };
         }
 
-        private static TableData BuildTable(string path, DocumentKind kind, string? sheetName) => kind switch
+        private static TableData BuildTable(string path, DocumentKind kind, ConversionOptions options) => kind switch
         {
-            DocumentKind.Excel => ExcelSheetReader.Read(path, sheetName),
-            DocumentKind.Csv => Tabular.ParseDelimited(TextFileReader.Read(path)),
+            DocumentKind.Excel => ExcelSheetReader.Read(path, options.SheetName),
+            DocumentKind.Csv => ReadCsvTable(path, options),
             DocumentKind.Json => Tabular.FromJson(TextFileReader.Read(path)),
             _ => throw new NotSupportedException(
                 Loc.F("La conversión {0} → {1} no está disponible.",
                     DocumentFormats.Label(kind), "XLSX"))
         };
+
+        /// <summary>
+        /// Lee un CSV aplicando las opciones del archivo: codificación forzada y
+        /// delimitador forzado. Si ambas son nulas se mantiene la detección automática.
+        /// </summary>
+        private static TableData ReadCsvTable(string path, ConversionOptions options)
+        {
+            var text = TextFileReader.ReadWithEncoding(path, options.CsvEncoding).Text;
+            return Tabular.ParseDelimited(text, options.CsvDelimiter);
+        }
 
         private static (string Source, bool IsMarkdown) BuildDocxSource(
             string path,

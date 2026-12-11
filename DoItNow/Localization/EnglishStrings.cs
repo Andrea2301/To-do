@@ -872,6 +872,16 @@ namespace DoItNow.Localization
                 ["Páginas a convertir"] = "Pages to convert",
                 ["Vacío = todas. Ejemplo: 1-3,5"] = "Empty = all. Example: 1-3,5",
                 ["Hoja a convertir"] = "Sheet to convert",
+                ["Delimitador de entrada"] = "Input delimiter",
+                ["Codificación de entrada"] = "Input encoding",
+                ["Auto (detectar)"] = "Auto (detect)",
+                ["Coma (,)"] = "Comma (,)",
+                ["Punto y coma (;)"] = "Semicolon (;)",
+                ["Tabulador"] = "Tab",
+                ["Barra vertical (|)"] = "Pipe (|)",
+                ["UTF-8"] = "UTF-8",
+                ["UTF-16 LE"] = "UTF-16 LE",
+                ["Windows-1252"] = "Windows-1252",
 
                 // ── Bóveda ─────────────────────────────────────────────────
                 ["La bóveda ya tiene una contraseña maestra."] =

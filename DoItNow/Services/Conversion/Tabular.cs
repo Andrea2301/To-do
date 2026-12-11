@@ -133,27 +133,30 @@ namespace DoItNow.Services.Conversion
             return counts[best] > 0 ? best : ',';
         }
 
-        /// <summary>Serializa una tabla a CSV con comillas cuando hace falta.</summary>
-        public static string ToCsv(TableData table)
+        /// <summary>
+        /// Serializa una tabla a CSV con comillas cuando hace falta.
+        /// El delimitador por defecto es la coma para no cambiar las rutas existentes.
+        /// </summary>
+        public static string ToCsv(TableData table, char delimiter = ',')
         {
             var sb = new StringBuilder();
 
             if (table.Headers.Count > 0)
-                sb.AppendLine(JoinCsvLine(table.Headers));
+                sb.AppendLine(JoinCsvLine(table.Headers, delimiter));
 
             foreach (var row in table.Rows)
-                sb.AppendLine(JoinCsvLine(row));
+                sb.AppendLine(JoinCsvLine(row, delimiter));
 
             return sb.ToString();
         }
 
-        private static string JoinCsvLine(IEnumerable<string> values)
-            => string.Join(",", values.Select(EscapeCsv));
+        private static string JoinCsvLine(IEnumerable<string> values, char delimiter)
+            => string.Join(delimiter, values.Select(value => EscapeCsv(value, delimiter)));
 
-        private static string EscapeCsv(string? value)
+        private static string EscapeCsv(string? value, char delimiter)
         {
             value ??= string.Empty;
-            var needsQuotes = value.Contains(',') || value.Contains('"') ||
+            var needsQuotes = value.Contains(delimiter) || value.Contains('"') ||
                               value.Contains('\n') || value.Contains('\r');
             return needsQuotes ? $"\"{value.Replace("\"", "\"\"")}\"" : value;
         }

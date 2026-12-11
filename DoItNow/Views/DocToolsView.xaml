@@ -470,6 +470,36 @@
                                                   SelectedItem="{Binding SelectedJob.SelectedSheet, Mode=TwoWay}"
                                                   Style="{StaticResource CleanComboBox}" Height="30"/>
                                     </StackPanel>
+
+                                    <!-- CSV: delimitador y codificación de entrada -->
+                                    <StackPanel Margin="0,8,0,0"
+                                                Visibility="{Binding SelectedJob.SupportsCsvOptions,
+                                                    Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                                        <TextBlock loc:Loc.Tr="Delimitador de entrada" FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                   Margin="0,0,0,4"/>
+                                        <ComboBox SelectedIndex="{Binding SelectedJob.CsvDelimiterIndex, Mode=TwoWay}"
+                                                  Style="{StaticResource CleanComboBox}" Height="30">
+                                            <ComboBoxItem loc:Loc.Content="Auto (detectar)"/>
+                                            <ComboBoxItem loc:Loc.Content="Coma (,)"/>
+                                            <ComboBoxItem loc:Loc.Content="Punto y coma (;)"/>
+                                            <ComboBoxItem loc:Loc.Content="Tabulador"/>
+                                            <ComboBoxItem loc:Loc.Content="Barra vertical (|)"/>
+                                        </ComboBox>
+
+                                        <TextBlock loc:Loc.Tr="Codificación de entrada" FontSize="10"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextMutedStrongBrush}"
+                                                   Margin="0,8,0,4"/>
+                                        <ComboBox SelectedIndex="{Binding SelectedJob.CsvEncodingIndex, Mode=TwoWay}"
+                                                  Style="{StaticResource CleanComboBox}" Height="30">
+                                            <ComboBoxItem loc:Loc.Content="Auto (detectar)"/>
+                                            <ComboBoxItem loc:Loc.Content="UTF-8"/>
+                                            <ComboBoxItem loc:Loc.Content="UTF-16 LE"/>
+                                            <ComboBoxItem loc:Loc.Content="Windows-1252"/>
+                                        </ComboBox>
+                                    </StackPanel>
                                 </StackPanel>
                             </Border>
 

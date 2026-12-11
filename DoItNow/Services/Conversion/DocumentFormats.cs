@@ -58,6 +58,12 @@ namespace DoItNow.Services.Conversion
         public string? PageRange { get; init; }
         public string? SheetName { get; init; }
 
+        /// <summary>Delimitador forzado para CSV de entrada (nulo = detectar).</summary>
+        public char? CsvDelimiter { get; init; }
+
+        /// <summary>Codificación forzada para CSV de entrada (nulo = detectar).</summary>
+        public string? CsvEncoding { get; init; }
+
         public static ConversionOptions Default { get; } = new();
     }
 

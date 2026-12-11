@@ -49,9 +49,18 @@ namespace DoItNow.Models
         [ObservableProperty]
         private string? _selectedSheet;
 
+        /// <summary>0 = automático, 1 = coma, 2 = punto y coma, 3 = tabulador, 4 = barra vertical.</summary>
+        [ObservableProperty]
+        private int _csvDelimiterIndex;
+
+        /// <summary>0 = automática, 1 = UTF-8, 2 = UTF-16 LE, 3 = Windows-1252.</summary>
+        [ObservableProperty]
+        private int _csvEncodingIndex;
+
         public bool HasPageRangeError => !string.IsNullOrWhiteSpace(PageRangeError);
         public bool SupportsPageRange => Kind == DocumentKind.Pdf;
         public bool SupportsSheetSelection => AvailableSheets.Count > 1;
+        public bool SupportsCsvOptions => Kind == DocumentKind.Csv;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Subtitle))]
@@ -164,9 +173,28 @@ namespace DoItNow.Models
             return new ConversionOptions
             {
                 PageRange = SupportsPageRange ? PageRangeText : null,
-                SheetName = SelectedSheet
+                SheetName = SelectedSheet,
+                CsvDelimiter = SupportsCsvOptions ? DelimiterFor(CsvDelimiterIndex) : null,
+                CsvEncoding = SupportsCsvOptions ? EncodingFor(CsvEncodingIndex) : null
             };
         }
+
+        private static char? DelimiterFor(int index) => index switch
+        {
+            1 => ',',
+            2 => ';',
+            3 => '\t',
+            4 => '|',
+            _ => null
+        };
+
+        private static string? EncodingFor(int index) => index switch
+        {
+            1 => "UTF-8",
+            2 => "UTF-16 LE",
+            3 => "Windows-1252",
+            _ => null
+        };
 
         partial void OnPageRangeTextChanged(string value) => ValidatePageRange();
 
