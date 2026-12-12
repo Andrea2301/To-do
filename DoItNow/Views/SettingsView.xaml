@@ -123,6 +123,40 @@
                     </StackPanel>
                 </Border>
 
+                <!-- Section 0c: Desktop widget -->
+                <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,0,18">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <fa:IconImage Icon="SlidersH" Width="16" Height="16" Foreground="{DynamicResource TextOnMutedBrush}" Margin="0,0,8,0"/>
+                            <TextBlock loc:Loc.Tr="Widget de escritorio" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        </StackPanel>
+                        <TextBlock loc:Loc.Tr="Un panel compacto con tus pendientes, el progreso de hoy y añadido rápido. Se puede mover, fijar y cambiar entre claro y oscuro."
+                                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,12" TextWrapping="Wrap"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox Grid.Column="0" IsChecked="{Binding WidgetEnabled, Mode=TwoWay}"
+                                      loc:Loc.Content="Mostrar widget al iniciar"
+                                      FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
+                                      VerticalAlignment="Center"/>
+
+                            <Button Grid.Column="1" Command="{Binding OpenWidgetNowCommand}"
+                                    Background="{DynamicResource PrimaryBrush}" BorderThickness="0"
+                                    Cursor="Hand" Padding="16,9">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="10"/></Style></Button.Resources>
+                                <StackPanel Orientation="Horizontal">
+                                    <fa:IconImage Icon="Plus" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" Margin="0,0,7,0"/>
+                                    <TextBlock loc:Loc.Tr="Abrir ahora" FontSize="11" FontWeight="Bold" Foreground="White"/>
+                                </StackPanel>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
                 <!-- Section 1: AI Provider Mode (Híbrido) -->
                 <Border Background="{DynamicResource SurfaceAltBrush}" CornerRadius="18" Padding="20" Margin="0,0,0,18">
                     <StackPanel>

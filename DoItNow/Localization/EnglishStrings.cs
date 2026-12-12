@@ -146,6 +146,8 @@ namespace DoItNow.Localization
                 ["Conversión local de documentos"] = "Local document conversion",
                 ["PDF, Word, Excel, CSV, JSON, Markdown y texto. Nada se sube a internet."] =
                     "PDF, Word, Excel, CSV, JSON, Markdown and text. Nothing is uploaded to the internet.",
+                ["Todo se procesa en tu equipo. Nada se sube a internet."] =
+                    "Everything is processed on your device. Nothing is uploaded.",
                 ["100% offline"] = "100% offline",
                 ["Añadir archivos"] = "Add files",
                 ["COLA"] = "QUEUE",
@@ -818,6 +820,12 @@ namespace DoItNow.Localization
                     "Markdown and text (*.md;*.txt)|*.md;*.txt|" +
                     "All files (*.*)|*.*",
                 ["Texto"] = "Text",
+                ["Markdown"] = "Markdown",
+                ["CSV"] = "CSV",
+                ["JSON"] = "JSON",
+                ["HTML"] = "HTML",
+                ["Excel"] = "Excel",
+                ["Word"] = "Word",
                 ["Texto (.txt)"] = "Text (.txt)",
                 ["Desconocido"] = "Unknown",
                 ["En cola"] = "Queued",
@@ -967,7 +975,33 @@ namespace DoItNow.Localization
                 ["Oscuro"] = "Dark",
                 ["Medianoche"] = "Midnight",
                 ["Océano"] = "Ocean",
-                ["Alto contraste"] = "High contrast"
+                ["Alto contraste"] = "High contrast",
+
+                // ── Widget de escritorio ─────────────────────────────────
+                ["Widget de DoItNow"] = "DoItNow widget",
+                ["Widget de escritorio"] = "Desktop widget",
+                ["Un panel compacto con tus pendientes, el progreso de hoy y añadido rápido. Se puede mover, fijar y cambiar entre claro y oscuro."] =
+                    "A compact panel with your pending tasks, today's progress and quick add. " +
+                    "It can be moved, pinned and switched between light and dark.",
+                ["Mostrar widget al iniciar"] = "Show widget on startup",
+                ["Abrir ahora"] = "Open now",
+                ["Widget abierto"] = "Widget opened",
+                ["Cambiar claro/oscuro"] = "Switch light/dark",
+                ["Mantener siempre visible"] = "Keep always on top",
+                ["Hechas hoy"] = "Done today",
+                ["Vence hoy"] = "Due today",
+                ["Progreso hoy"] = "Today's progress",
+                ["Progreso de hoy"] = "Today's progress",
+                ["Sin tareas pendientes"] = "No pending tasks",
+                ["Todo al día"] = "All caught up",
+                ["{0} de {1}"] = "{0} of {1}",
+                ["{0}, {1}"] = "{0}, {1}",
+                ["MAÑ"] = "TMRW",
+                ["buenos días"] = "good morning",
+                ["buenas tardes"] = "good afternoon",
+                ["buenas noches"] = "good evening",
+                ["Actualizar"] = "Refresh",
+                ["Abrir DoItNow"] = "Open DoItNow"
             };
     }
 }

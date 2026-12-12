@@ -95,7 +95,7 @@ namespace DoItNow.Models
                 if (IsBusy) return Loc.T("Convirtiendo…");
                 if (IsError) return Status;
                 if (IsDone) return Loc.F("Listo · {0}", Path.GetFileName(OutputPath));
-                return $"{SizeLabel} · {KindLabel}";
+                return SizeLabel;
             }
         }
 

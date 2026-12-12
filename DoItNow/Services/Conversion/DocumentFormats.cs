@@ -73,13 +73,13 @@ namespace DoItNow.Services.Conversion
     /// </summary>
     public static class DocumentFormats
     {
-        private static readonly ConversionTarget Txt = new("txt", "Texto (.txt)", "txt");
-        private static readonly ConversionTarget Markdown = new("md", "Markdown (.md)", "md");
-        private static readonly ConversionTarget Csv = new("csv", "CSV (.csv)", "csv");
-        private static readonly ConversionTarget Json = new("json", "JSON (.json)", "json");
-        private static readonly ConversionTarget Html = new("html", "HTML (.html)", "html");
-        private static readonly ConversionTarget Xlsx = new("xlsx", "Excel (.xlsx)", "xlsx");
-        private static readonly ConversionTarget Docx = new("docx", "Word (.docx)", "docx");
+        private static readonly ConversionTarget Txt = new("txt", "Texto", "txt");
+        private static readonly ConversionTarget Markdown = new("md", "Markdown", "md");
+        private static readonly ConversionTarget Csv = new("csv", "CSV", "csv");
+        private static readonly ConversionTarget Json = new("json", "JSON", "json");
+        private static readonly ConversionTarget Html = new("html", "HTML", "html");
+        private static readonly ConversionTarget Xlsx = new("xlsx", "Excel", "xlsx");
+        private static readonly ConversionTarget Docx = new("docx", "Word", "docx");
 
         public static string FileFilter =>
             Loc.T("Documentos (*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt)|*.pdf;*.docx;*.xlsx;*.csv;*.tsv;*.json;*.md;*.txt|" +

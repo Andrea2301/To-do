@@ -17,6 +17,10 @@ namespace DoItNow.Services
         public const string KeyTheme = "App_Theme";
         public const string KeyLastSection = "App_LastSection";
         public const string KeyWindowPlacement = "App_WindowPlacement";
+        public const string KeyWidgetEnabled = "Widget_Enabled";
+        public const string KeyWidgetPlacement = "Widget_Placement";
+        public const string KeyWidgetTheme = "Widget_Theme";
+        public const string KeyWidgetPinned = "Widget_Pinned";
 
         private static readonly string AppSettingsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "appsettings.json");
 

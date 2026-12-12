@@ -36,6 +36,7 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private string _statusMessage = string.Empty;
         [ObservableProperty] private bool _isSaving;
         [ObservableProperty] private bool _isLoading;
+        [ObservableProperty] private bool _widgetEnabled;
 
         public ObservableCollection<string> AvailableModels { get; } = new()
         {
@@ -51,6 +52,7 @@ namespace DoItNow.ViewModels
 
         private bool _syncingTheme;
         private bool _syncingLanguage;
+        private bool _syncingWidget;
 
         /// <summary>Representación segura de la clave: nunca se muestra completa en pantalla.</summary>
         public string MaskedGroqApiKey => string.IsNullOrWhiteSpace(GroqApiKey)
@@ -79,6 +81,19 @@ namespace DoItNow.ViewModels
             _profileService.SetLanguage(value.Id);
         }
 
+        partial void OnWidgetEnabledChanged(bool value)
+        {
+            if (_syncingWidget) return;
+
+            _ = _settingsService.SetSettingAsync(
+                SettingsService.KeyWidgetEnabled,
+                value ? "true" : "false",
+                "Mostrar el widget de escritorio al iniciar");
+
+            if (value)
+                (System.Windows.Application.Current as App)?.OpenWidget();
+        }
+
         private void OnThemeServiceChanged(ThemeInfo theme)
         {
             if (SelectedTheme?.Id == theme.Id) return;
@@ -96,6 +111,13 @@ namespace DoItNow.ViewModels
 
         [RelayCommand]
         private void ToggleApiKeyVisibility() => IsApiKeyVisible = !IsApiKeyVisible;
+
+        [RelayCommand]
+        private void OpenWidgetNow()
+        {
+            (System.Windows.Application.Current as App)?.OpenWidget();
+            ToastService.Info(Loc.T("Widget abierto"), Loc.T("Widget de escritorio"));
+        }
 
         public SettingsViewModel(SettingsService? settingsService = null, OllamaService? ollamaService = null)
         {
@@ -147,6 +169,18 @@ namespace DoItNow.ViewModels
                 finally
                 {
                     _syncingLanguage = false;
+                }
+
+                _syncingWidget = true;
+                try
+                {
+                    var widgetEnabled = await _settingsService.GetSettingAsync(
+                        SettingsService.KeyWidgetEnabled, "false");
+                    WidgetEnabled = string.Equals(widgetEnabled, "true", StringComparison.OrdinalIgnoreCase);
+                }
+                finally
+                {
+                    _syncingWidget = false;
                 }
 
                 await RefreshModelsAsync();
@@ -240,6 +274,8 @@ namespace DoItNow.ViewModels
                 await _settingsService.SetSettingAsync(SettingsService.KeyGroqApiKey, groqKey, "API Key de Groq Cloud");
                 await _settingsService.SetSettingAsync(SettingsService.KeyAiProvider, provider, "Proveedor activo de IA");
                 await _settingsService.SetSettingAsync(SettingsService.KeyTheme, themeId, "Tema de la aplicación");
+                await _settingsService.SetSettingAsync(SettingsService.KeyWidgetEnabled,
+                    WidgetEnabled ? "true" : "false", "Mostrar el widget de escritorio al iniciar");
 
                 var (_, _, badge) = await _ollamaService.GetActiveProviderStatusAsync();
                 StatusMessage = Loc.F("✓ ¡Guardado exitosamente! {0}", badge);

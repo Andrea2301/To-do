@@ -28,26 +28,20 @@ namespace DoItNow.Services.Conversion
         /// <summary>Construye las filas del inspector ya traducidas al idioma activo.</summary>
         public IReadOnlyList<DocumentInfoItem> BuildItems()
         {
-            var items = new List<DocumentInfoItem>
-            {
-                new(Loc.T("Formato"), DocumentFormats.Label(Kind))
-            };
+            var items = new List<DocumentInfoItem>();
 
             if (SizeBytes > 0)
                 items.Add(new(Loc.T("Tamaño"), SizeFormatter.Format(SizeBytes)));
 
             if (PageCount is int pages)
-                items.Add(new(Loc.T("Páginas"), pages == 1
-                    ? Loc.F("{0} página", pages)
-                    : Loc.F("{0} páginas", pages)));
+                items.Add(new(Loc.T("Páginas"), pages.ToString(CultureInfo.CurrentCulture)));
 
             if (SheetNames.Count > 0)
-                items.Add(new(Loc.T("Hojas"), SheetNames.Count == 1
-                    ? Loc.F("{0} hoja", SheetNames.Count)
-                    : Loc.F("{0} hojas", SheetNames.Count)));
+                items.Add(new(Loc.T("Hojas"), SheetNames.Count.ToString(CultureInfo.CurrentCulture)));
 
             if (RowCount is int rows && ColumnCount is int columns)
-                items.Add(new(Loc.T("Tabla"), Loc.F("{0} filas · {1} columnas", rows, columns)));
+                items.Add(new(Loc.T("Tabla"),
+                    string.Format(CultureInfo.CurrentCulture, "{0} × {1}", rows, columns)));
 
             if (WordCount > 0)
                 items.Add(new(Loc.T("Palabras"), WordCount.ToString("N0", CultureInfo.CurrentCulture)));

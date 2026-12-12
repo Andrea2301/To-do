@@ -6,7 +6,8 @@ and on-device AI. Built with WPF and .NET 8.**
 DoItNow puts the things a developer reaches for all day in one window: a daily planner, a
 syntax-highlighted code notes editor, an AES-256-GCM vault for API keys, `.env` values and
 AWS credentials, offline document conversion, and a hybrid AI assistant that can run
-entirely on your machine. Local profiles, nine themes, SQLite persistence, no account required.
+entirely on your machine. Local profiles, nine themes, a compact desktop widget, SQLite
+persistence, no account required.
 
 <p>
   <img alt=".NET 8" src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white">
@@ -29,6 +30,8 @@ DoItNow collapses that loop into a single local-first desktop app:
 
 - **Plan the day, not the backlog** — a real calendar, a tight agenda and quick filters
   instead of weeks of grooming.
+- **Keep the day in sight** — a compact desktop widget shows the clock, progress, counters
+  and the next five tasks without opening the main window.
 - **Keep code notes where the code is** — syntax highlighting for eight languages and
   export to real source files.
 - **Keep secrets out of `.env` files and chat logs** — an encrypted vault that imports
@@ -81,6 +84,10 @@ screenshots.
   database created by older versions, with no manual migration.
 - **Live dashboard** — greeting, real today/week dates, pending/completed metrics and
   an animated progress bar driven by the database.
+- **Desktop widget** — a frameless panel with the clock, today's progress ring and real
+  counters (done today, in progress, due today), the next five tasks with due-date pills
+  and one-line quick add. Drag it anywhere, pin it above other windows and switch it
+  between its own light and dark violet palette, independent of the app theme.
 - **Task management** — create, edit, complete, delete, search and filter by category
   and priority, with toast feedback and an inline creation form.
 - **Calendar & agenda** — a fully working WPF `CalendarItem` template (`PART_MonthView`
@@ -226,6 +233,27 @@ selected date — no hardcoded labels — and clicking a day updates the agenda,
 board and the header instantly. There is no separate calendar module to duplicate this
 work.
 
+### Desktop widget
+
+Open it from **Settings → Desktop widget → Open now**, with `--widget`, or
+automatically at startup. It is a separate frameless window that reads the same database:
+
+- **Real state only** — the ring shows pending tasks, the arc shows today's completion,
+  and the three cards count tasks completed today, in progress and due today. The due-today
+  dot disappears when the count is zero.
+- **Next five tasks** — overdue first, each with a priority bar and a soft due-date pill
+  (Vencida, Hoy, Mañana or weekday). Click the circle to complete a task.
+- **Quick add** — type a title and press Enter or the plus button; the task is saved
+  immediately with the default state and priority.
+- **Its own palette** — dark and light violet variants, toggled from the widget and stored
+  independently of the nine application themes.
+- **Placement and pinning** — drag it anywhere; position and pin state are remembered per
+  profile. The pin button keeps it above other windows, and the footer opens the main
+  window or Settings.
+
+Every number comes from the database: there are no placeholder metrics, no telemetry and
+no network calls. If there is nothing pending, the widget simply shows an empty state.
+
 ### Task management
 
 A state-based Kanban board is the default view, with a `Board | Cards` switch that keeps the
@@ -247,8 +275,8 @@ One module with two modes, switched from a segmented control at the top:
     formats without leaving your machine. The catalog covers 26 routes: tabular data to
     XLSX or real Word tables, TXT/Markdown to DOCX, and PDF to TXT/MD/DOCX. PDF → DOCX
     keeps the extracted text, not the original layout; scanned PDFs are flagged because
-    they need OCR. The inspector shows format, size, pages, rows/sheets and encoding, and
-    lets you pick a PDF page range, an Excel sheet, or a CSV input delimiter and encoding
+    they need OCR. The inspector shows size, pages, sheets, table dimensions and encoding,
+    and lets you pick a PDF page range, an Excel sheet, or a CSV input delimiter and encoding
     (auto, comma, semicolon, tab or pipe; UTF-8, UTF-16 LE or Windows-1252) before
     converting. The XLSX and DOCX writers use OpenXML, the same library that reads Word and
     Excel. Queue several files, drag and drop them, preview the result and choose the
@@ -259,7 +287,8 @@ One module with two modes, switched from a segmented control at the top:
 ### Settings
 
 Configure the theme, AI provider, endpoints, models and API key (masked by default), open
-the database folder, or load curated demo data.
+the database folder, load curated demo data, or control the desktop widget (open it now
+and show it at startup).
 
 ### Themes
 
@@ -507,6 +536,8 @@ unless `--profile` can sign in automatically; the other flags apply once a profi
 | `--section=chat` | Opens the AI workspace in Chat mode. |
 | `--section=doctools` | Opens the AI workspace in Documents mode. |
 | `--section=settings` | Opens settings. |
+| `--widget` | Opens the desktop widget alongside the main window. |
+| `--widget-theme=dark\|light` | Forces the widget palette for this launch (it still has its own persisted switch). |
 
 Example:
 

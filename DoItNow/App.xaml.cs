@@ -16,11 +16,14 @@ namespace DoItNow
     public partial class App : Application
     {
         private readonly ProfileService _profileService = new();
+        private WidgetWindow? _widget;
+        private string[] _startupArgs = Array.Empty<string>();
 
         protected override void OnStartup(StartupEventArgs e)
         {
             base.OnStartup(e);
 
+            _startupArgs = e.Args;
             ApplyStartupLanguage(e.Args);
             ApplyStartupTheme(e.Args);
 
@@ -151,11 +154,62 @@ namespace DoItNow
         public void StartSession(AppProfile profile, string[]? args = null)
         {
             AppSession.SignIn(profile, _profileService.GetDatabasePath(profile));
-            ApplyProfileTheme(args ?? Array.Empty<string>());
+            ApplyProfileTheme(args ?? _startupArgs);
 
             var main = new MainWindow();
             MainWindow = main;
             main.Show();
+
+            var effectiveArgs = args ?? _startupArgs;
+            if (effectiveArgs.Any(a => a.Equals("--widget", StringComparison.OrdinalIgnoreCase)))
+                OpenWidget();
+        }
+
+        /// <summary>
+        /// Abre el widget de escritorio una sola vez. Si ya está abierto, lo trae
+        /// al frente en lugar de crear otra ventana.
+        /// </summary>
+        public void OpenWidget()
+        {
+            if (_widget != null)
+            {
+                if (!_widget.IsVisible)
+                    _widget.Show();
+
+                _widget.Activate();
+                return;
+            }
+
+            var widget = new WidgetWindow();
+            _widget = widget;
+            widget.Closed += (_, _) =>
+            {
+                if (ReferenceEquals(_widget, widget))
+                    _widget = null;
+            };
+
+            widget.Show();
+        }
+
+        public void CloseWidget()
+        {
+            var widget = _widget;
+            _widget = null;
+            widget?.Close();
+        }
+
+        /// <summary>Restaura y activa la ventana principal (desde el widget).</summary>
+        public void ShowMainWindow()
+        {
+            if (MainWindow is not DoItNow.MainWindow main)
+                return;
+
+            if (main.WindowState == WindowState.Minimized)
+                main.WindowState = WindowState.Normal;
+
+            main.Show();
+            main.Activate();
+            main.Focus();
         }
 
         /// <summary>
@@ -165,6 +219,8 @@ namespace DoItNow
         /// </summary>
         public void SignOut()
         {
+            CloseWidget();
+
             var previous = MainWindow;
 
             var login = new LoginWindow();

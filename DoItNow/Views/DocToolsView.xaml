@@ -201,7 +201,7 @@
                     <ComboBox Grid.Column="2" ItemsSource="{Binding Targets}"
                               SelectedItem="{Binding SelectedTarget, Mode=TwoWay}"
                               Style="{StaticResource CleanComboBox}"
-                              DisplayMemberPath="Label" Width="132" Height="30"
+                              DisplayMemberPath="Label" Width="118" Height="30"
                               VerticalAlignment="Center" Margin="8,0,4,0"/>
 
                     <Button Grid.Column="3" Style="{StaticResource GhostButton}" Padding="7"
@@ -264,7 +264,7 @@
                             <TextBlock loc:Loc.Tr="Conversión local de documentos" FontSize="20" FontWeight="Bold"
                                        Foreground="{DynamicResource TextPrimaryBrush}"/>
                         </StackPanel>
-                        <TextBlock loc:Loc.Tr="PDF, Word, Excel, CSV, JSON, Markdown y texto. Nada se sube a internet."
+                        <TextBlock loc:Loc.Tr="Todo se procesa en tu equipo. Nada se sube a internet."
                                    FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
                                    Margin="29,3,0,0"/>
                     </StackPanel>

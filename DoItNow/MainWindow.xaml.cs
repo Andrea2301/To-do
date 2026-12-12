@@ -19,6 +19,7 @@ namespace DoItNow
         private readonly DispatcherTimer _toastTimer;
         private readonly SettingsService _settingsService;
         private bool _startMaximized;
+        private bool _widgetStartupChecked;
 
         public MainWindow()
         {
@@ -171,6 +172,10 @@ namespace DoItNow
 
         private void MainWindow_Closing(object? sender, CancelEventArgs e)
         {
+            // El widget es auxiliar: al cerrar la app se cierra con ella para que
+            // el proceso no quede vivo como una ventana huérfana.
+            (Application.Current as App)?.CloseWidget();
+
             SavePlacement();
 
             // Libera el reloj y la suscripción al tema del perfil que se cierra.
@@ -261,6 +266,34 @@ namespace DoItNow
             }
 
             StartBootVeil();
+            TryOpenWidgetOnStartup();
+        }
+
+        /// <summary>
+        /// Abre el widget si el perfil lo tiene activado. Se lee una sola vez por
+        /// ventana para no reabrir un widget que el usuario acaba de cerrar.
+        /// </summary>
+        private void TryOpenWidgetOnStartup()
+        {
+            if (_widgetStartupChecked)
+                return;
+
+            _widgetStartupChecked = true;
+
+            try
+            {
+                var enabled = _settingsService
+                    .GetSettingAsync(SettingsService.KeyWidgetEnabled, "false")
+                    .GetAwaiter()
+                    .GetResult();
+
+                if (string.Equals(enabled, "true", StringComparison.OrdinalIgnoreCase))
+                    (Application.Current as App)?.OpenWidget();
+            }
+            catch
+            {
+                // Un fallo al leer la preferencia no debe impedir abrir la app.
+            }
         }
 
         #endregion

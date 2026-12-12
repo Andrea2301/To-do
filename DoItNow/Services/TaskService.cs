@@ -160,6 +160,22 @@ namespace DoItNow.Services
             }
         }
 
+        /// <summary>
+        /// Marca una tarea como completada sin invertir el estado si ya lo estaba.
+        /// El widget la usa para que un doble clic o una carrera con la ventana
+        /// principal nunca vuelva a abrir una tarea.
+        /// </summary>
+        public async Task MarkCompletedAsync(int taskId)
+        {
+            var task = await _context.Tasks.FindAsync(taskId);
+            if (task == null || task.IsCompleted)
+                return;
+
+            task.IsCompleted = true;
+            task.UpdatedAt = DateTime.Now;
+            await _context.SaveChangesAsync();
+        }
+
         public async Task UpdateTaskStateAsync(int taskId, State newState)
         {
             var task = await _context.Tasks.FindAsync(taskId);
@@ -234,6 +250,14 @@ namespace DoItNow.Services
         {
             return await _context.Tasks.CountAsync(
                 t => !t.IsCompleted && t.DueDate.Date < DateTime.Today);
+        }
+
+        /// <summary>Tareas abiertas cuya fecha límite es hoy.</summary>
+        public async Task<int> GetDueTodayCountAsync()
+        {
+            var today = DateTime.Today;
+            return await _context.Tasks.CountAsync(
+                t => !t.IsCompleted && t.DueDate.Date == today);
         }
 
         public async Task<int> GetTotalCountAsync()
