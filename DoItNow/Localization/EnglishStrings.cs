@@ -654,8 +654,8 @@ namespace DoItNow.Localization
 
                 // ── Chat / asistente ────────────────────────────────────────
                 ["Comprobando conexión con Ollama..."] = "Checking Ollama connection...",
-                ["¡Hola! Soy tu asistente de productividad con Ollama. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?"] =
-                    "Hi! I'm your productivity assistant powered by Ollama. I can help you plan your day, break large tasks into subtasks or suggest how to organize your priorities. What would you like to focus on today?",
+                ["¡Hola! Soy tu asistente de productividad. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?"] =
+                    "Hi! I'm your productivity assistant. I can help you plan your day, break large tasks into subtasks or suggest how to organize your priorities. What would you like to focus on today?",
                 ["❌ Error al procesar: {0}"] = "❌ Error processing: {0}",
                 ["Chat reiniciado. ¿En qué te puedo ayudar hoy?"] =
                     "Chat restarted. How can I help you today?",
@@ -1001,7 +1001,85 @@ namespace DoItNow.Localization
                 ["buenas tardes"] = "good afternoon",
                 ["buenas noches"] = "good evening",
                 ["Actualizar"] = "Refresh",
-                ["Abrir DoItNow"] = "Open DoItNow"
+                ["Abrir DoItNow"] = "Open DoItNow",
+
+                // ── Guía de configuración de IA ─────────────────────────────
+                ["DoItNow — Cómo funciona la IA"] = "DoItNow — How AI works",
+                ["Cómo funciona la IA"] = "How AI works",
+                ["DoItNow usa Groq Cloud o un modelo local con Ollama. Elige una opción; no necesitas las dos."] =
+                    "DoItNow uses Groq Cloud or a local model with Ollama. Pick one option; you don't need both.",
+                ["La forma más rápida: crea una clave gratuita de Groq. No instalas nada y el chat funciona en un par de minutos."] =
+                    "The fastest way: create a free Groq key. Nothing to install and the chat works in a couple of minutes.",
+                ["Opción A · Groq Cloud"] = "Option A · Groq Cloud",
+                ["Nube · ideal para empezar"] = "Cloud · best to start",
+                ["La respuesta la genera Groq en sus servidores. Necesitas internet y una clave gratuita."] =
+                    "Groq generates the answer on its servers. You need internet and a free key.",
+                ["Crea una cuenta gratuita en console.groq.com."] =
+                    "Create a free account at console.groq.com.",
+                ["Entra en API Keys → Create API Key, ponle un nombre y copia la clave (empieza por gsk_). Solo se muestra una vez."] =
+                    "Go to API Keys → Create API Key, give it a name and copy the key (it starts with gsk_). It is shown only once.",
+                ["En DoItNow abre Configuración → Groq Cloud, pega la clave y pulsa Guardar Configuración."] =
+                    "In DoItNow open Settings → Groq Cloud, paste the key and click Save Settings.",
+                ["En Modo de operación elige Groq (o Auto), vuelve al Chat y pulsa Reconectar."] =
+                    "Under Operating mode choose Groq (or Auto), go back to Chat and click Reconnect.",
+                ["¿Dónde se gestiona? En console.groq.com → API Keys puedes crear, rotar o revocar claves. Si revocas la que usa DoItNow, el chat deja de responder hasta que pegues otra."] =
+                    "Where do I manage it? At console.groq.com → API Keys you can create, rotate or revoke keys. If you revoke the one DoItNow uses, the chat stops working until you paste another.",
+                ["Abrir console.groq.com ↗"] = "Open console.groq.com ↗",
+                ["Opción B · Ollama local"] = "Option B · Local Ollama",
+                ["Local · privada y sin conexión"] = "Local · private and offline",
+                ["El modelo se ejecuta en tu equipo. Tus mensajes no salen de tu PC, pero necesita instalación y varios GB de disco."] =
+                    "The model runs on your machine. Your messages never leave your PC, but it needs installation and several GB of disk.",
+                ["Descarga e instala Ollama desde ollama.com/download."] =
+                    "Download and install Ollama from ollama.com/download.",
+                ["Abre una terminal y descarga un modelo:"] = "Open a terminal and download a model:",
+                ["Copiar comando"] = "Copy command",
+                ["Copiar"] = "Copy",
+                ["Si tu equipo es modesto, usa llama3.2:1b."] =
+                    "If your machine is modest, use llama3.2:1b.",
+                ["Deja Ollama en marcha. Si no está activo, ejecuta:"] =
+                    "Keep Ollama running. If it is not active, run:",
+                ["En DoItNow abre Configuración → Ollama, pulsa Detectar modelos, elige el modelo y Guardar Configuración."] =
+                    "In DoItNow open Settings → Ollama, click Detect models, choose the model and Save Settings.",
+                ["En Modo de operación elige Ollama (o Auto), vuelve al Chat y pulsa Reconectar."] =
+                    "Under Operating mode choose Ollama (or Auto), go back to Chat and click Reconnect.",
+                ["La primera descarga puede tardar varios minutos. La velocidad y la calidad dependen de tu RAM y tu tarjeta gráfica."] =
+                    "The first download can take several minutes. Speed and quality depend on your RAM and graphics card.",
+                ["Descargar Ollama ↗"] = "Download Ollama ↗",
+                ["¿Qué modo elijo?"] = "Which mode should I pick?",
+                ["Prueba Ollama local; si no está disponible y hay clave, usa Groq."] =
+                    "Tries local Ollama first; if unavailable and a key exists, uses Groq.",
+                ["Solo local. Si Ollama no está activo, el chat lo avisa."] =
+                    "Local only. If Ollama is not running, the chat warns you.",
+                ["Solo nube. Si no hay clave, el chat lo avisa."] =
+                    "Cloud only. If there is no key, the chat warns you.",
+                ["Privacidad"] = "Privacy",
+                ["Con Groq, tus mensajes se envían a los servidores de Groq para generar la respuesta."] =
+                    "With Groq, your messages are sent to Groq servers to generate the answer.",
+                ["Con Ollama, todo se queda en tu equipo."] = "With Ollama, everything stays on your machine.",
+                ["La clave de Groq se guarda en la base local de tu perfil y se muestra enmascarada."] =
+                    "The Groq key is stored in your profile's local database and shown masked.",
+                ["No escribas secretos reales en el chat; para eso está la bóveda cifrada."] =
+                    "Don't type real secrets into the chat; use the encrypted vault for that.",
+                ["Si el chat no responde"] = "If the chat doesn't respond",
+                ["«Ingresa tu API Key»: falta la clave o no pulsaste Guardar Configuración."] =
+                    "\"Enter your API Key\": the key is missing or you didn't click Save Settings.",
+                ["«Ollama desconectado»: abre Ollama o ejecuta ollama serve."] =
+                    "\"Ollama disconnected\": open Ollama or run ollama serve.",
+                ["«Error 401/403»: la clave no es válida o fue revocada. Crea otra en console.groq.com."] =
+                    "\"Error 401/403\": the key is invalid or was revoked. Create another one at console.groq.com.",
+                ["Después de cambiar cualquier ajuste, pulsa Reconectar en el chat."] =
+                    "After changing any setting, click Reconnect in the chat.",
+                ["Puedes volver a abrir esta guía con el botón ? del chat."] =
+                    "You can reopen this guide with the ? button in the chat.",
+                ["Abrir Configuración"] = "Open Settings",
+                ["Entendido"] = "Got it",
+                ["La IA todavía no está conectada"] = "AI is not connected yet",
+                ["Conecta Groq Cloud (rápido, gratis) u Ollama en local en un par de minutos."] =
+                    "Connect Groq Cloud (fast, free) or local Ollama in a couple of minutes.",
+                ["Ver guía"] = "View guide",
+                ["Ocultar aviso"] = "Hide notice",
+                ["Abrir la guía paso a paso"] = "Open the step-by-step guide",
+                ["¿Cómo funciona la IA? Ver guía paso a paso →"] = "How does AI work? See the step-by-step guide →"
             };
     }
 }

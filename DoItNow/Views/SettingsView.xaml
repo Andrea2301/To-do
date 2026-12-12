@@ -173,6 +173,14 @@
 
                         <TextBlock loc:Loc.Tr="• 'Auto': Usa Ollama local si está activo; si no, hace fallback automático a la nube rápida para que cualquier reclutador o usuario pueda probarlo sin instalar nada."
                                    FontSize="11" Foreground="{DynamicResource TextMutedStrongBrush}" TextWrapping="Wrap"/>
+
+                        <Button Click="OpenAiGuide_Click" HorizontalAlignment="Left"
+                                Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,10,0,0"
+                                loc:Loc.Tip="Abrir la guía paso a paso">
+                            <TextBlock loc:Loc.Tr="¿Cómo funciona la IA? Ver guía paso a paso →"
+                                       FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                        </Button>
                     </StackPanel>
                 </Border>
 

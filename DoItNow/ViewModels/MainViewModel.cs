@@ -422,6 +422,9 @@ namespace DoItNow.ViewModels
             _ = Settings.LoadSettingsAsync();
         }
 
+        /// <summary>Abre Configuración desde la guía de IA.</summary>
+        public void OpenSettingsFromGuide() => NavigateToSettings();
+
         /// <summary>Título de la sección activa en el idioma actual.</summary>
         private void RefreshSectionTitle()
         {

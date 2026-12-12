@@ -1,0 +1,457 @@
+<Window x:Class="DoItNow.Views.AiSetupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+        xmlns:loc="clr-namespace:DoItNow.Localization"
+        loc:Loc.Title="DoItNow — Cómo funciona la IA"
+        Width="740" Height="680"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        KeyDown="Window_KeyDown">
+
+    <Window.Resources>
+        <Style x:Key="GuideCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="18"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="GuideTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        </Style>
+
+        <Style x:Key="GuideBody" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="LineHeight" Value="17"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+        </Style>
+
+        <Style x:Key="GuideBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+
+        <Style x:Key="GuideLinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="22" Padding="26,22">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" ShadowDepth="5" Opacity="0.35"
+                              Color="{DynamicResource WindowShadowColor}"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,14" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Width="42" Height="42" CornerRadius="21"
+                        Background="{DynamicResource AccentSoftBrush}" Margin="0,0,12,0">
+                    <fa:IconImage Icon="Robot" Width="20" Height="20"
+                                  Foreground="{DynamicResource AccentInkDeepBrush}"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock loc:Loc.Tr="Cómo funciona la IA" FontSize="19" FontWeight="Bold"
+                               Foreground="{DynamicResource TextPrimaryBrush}"/>
+                    <TextBlock loc:Loc.Tr="DoItNow usa Groq Cloud o un modelo local con Ollama. Elige una opción; no necesitas las dos."
+                               FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" Margin="0,3,0,0"/>
+                </StackPanel>
+
+                <Button Grid.Column="2" Style="{StaticResource GuideLinkButton}"
+                        Click="Close_Click" loc:Loc.Tip="Cerrar"
+                        VerticalAlignment="Top" Margin="8,0,0,0">
+                    <TextBlock Text="✕" FontSize="12" FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}"/>
+                </Button>
+            </Grid>
+
+            <!-- Content -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+                <StackPanel>
+
+                    <!-- Recommendation -->
+                    <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="14"
+                            Padding="14,11" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="⚡" FontSize="15" VerticalAlignment="Top" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Column="1" loc:Loc.Tr="La forma más rápida: crea una clave gratuita de Groq. No instalas nada y el chat funciona en un par de minutos."
+                                       FontSize="11.5" LineHeight="17" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Option A: Groq -->
+                    <Border Style="{StaticResource GuideCard}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <fa:IconImage Icon="Bolt" Width="16" Height="16"
+                                                  Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0"/>
+                                    <TextBlock loc:Loc.Tr="Opción A · Groq Cloud" Style="{StaticResource GuideTitle}"/>
+                                </StackPanel>
+                                <Border Style="{StaticResource GuideBadge}"
+                                        Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Right">
+                                    <TextBlock loc:Loc.Tr="Nube · ideal para empezar" FontSize="9" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock loc:Loc.Tr="La respuesta la genera Groq en sus servidores. Necesitas internet y una clave gratuita."
+                                       Style="{StaticResource GuideBody}" Margin="0,2,0,2"/>
+
+                            <!-- Step 1 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource AccentBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="1" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentInkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="Crea una cuenta gratuita en console.groq.com."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <!-- Step 2 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource AccentBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="2" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentInkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="Entra en API Keys → Create API Key, ponle un nombre y copia la clave (empieza por gsk_). Solo se muestra una vez."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <!-- Step 3 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource AccentBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="3" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentInkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="En DoItNow abre Configuración → Groq Cloud, pega la clave y pulsa Guardar Configuración."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <!-- Step 4 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource AccentBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="4" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource AccentInkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="En Modo de operación elige Groq (o Auto), vuelve al Chat y pulsa Reconectar."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="10"
+                                    Padding="12,9" Margin="0,12,0,0">
+                                <TextBlock loc:Loc.Tr="¿Dónde se gestiona? En console.groq.com → API Keys puedes crear, rotar o revocar claves. Si revocas la que usa DoItNow, el chat deja de responder hasta que pegues otra."
+                                           FontSize="10.5" LineHeight="16" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                            </Border>
+
+                            <Button Click="OpenGroq_Click" Background="{DynamicResource AccentBrush}"
+                                    BorderThickness="0" Cursor="Hand" Padding="14,8"
+                                    HorizontalAlignment="Left" Margin="0,12,0,0">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="9"/></Style></Button.Resources>
+                                <TextBlock loc:Loc.Tr="Abrir console.groq.com ↗" FontSize="11" FontWeight="Bold"
+                                           Foreground="{DynamicResource AccentInkBrush}"/>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Option B: Ollama -->
+                    <Border Style="{StaticResource GuideCard}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Orientation="Horizontal">
+                                    <fa:IconImage Icon="Robot" Width="16" Height="16"
+                                                  Foreground="{DynamicResource PrimaryBrush}" Margin="0,0,8,0"/>
+                                    <TextBlock loc:Loc.Tr="Opción B · Ollama local" Style="{StaticResource GuideTitle}"/>
+                                </StackPanel>
+                                <Border Style="{StaticResource GuideBadge}"
+                                        Background="{DynamicResource PrimarySoftBrush}" HorizontalAlignment="Right">
+                                    <TextBlock loc:Loc.Tr="Local · privada y sin conexión" FontSize="9" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"/>
+                                </Border>
+                            </Grid>
+
+                            <TextBlock loc:Loc.Tr="El modelo se ejecuta en tu equipo. Tus mensajes no salen de tu PC, pero necesita instalación y varios GB de disco."
+                                       Style="{StaticResource GuideBody}" Margin="0,2,0,2"/>
+
+                            <!-- Step 1 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="1" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="Descarga e instala Ollama desde ollama.com/download."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <!-- Step 2 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="2" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="8,1,0,0">
+                                    <TextBlock loc:Loc.Tr="Abre una terminal y descarga un modelo:"
+                                               Style="{StaticResource GuideBody}"/>
+                                    <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="7"
+                                            Padding="9,5" Margin="0,6,0,0" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="ollama pull llama3.2" FontFamily="Consolas" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <Button Tag="ollama pull llama3.2" Click="CopyCommand_Click"
+                                                    Style="{StaticResource GuideLinkButton}" Margin="10,0,0,0"
+                                                    loc:Loc.Tip="Copiar comando">
+                                                <TextBlock loc:Loc.Tr="Copiar" FontSize="10" FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock loc:Loc.Tr="Si tu equipo es modesto, usa llama3.2:1b."
+                                               Style="{StaticResource GuideBody}" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Step 3 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="3" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" Margin="8,1,0,0">
+                                    <TextBlock loc:Loc.Tr="Deja Ollama en marcha. Si no está activo, ejecuta:"
+                                               Style="{StaticResource GuideBody}"/>
+                                    <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="7"
+                                            Padding="9,5" Margin="0,6,0,0" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="ollama serve" FontFamily="Consolas" FontSize="11.5"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            <Button Tag="ollama serve" Click="CopyCommand_Click"
+                                                    Style="{StaticResource GuideLinkButton}" Margin="10,0,0,0"
+                                                    loc:Loc.Tip="Copiar comando">
+                                                <TextBlock loc:Loc.Tr="Copiar" FontSize="10" FontWeight="Bold"
+                                                           Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Step 4 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="4" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="En DoItNow abre Configuración → Ollama, pulsa Detectar modelos, elige el modelo y Guardar Configuración."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <!-- Step 5 -->
+                            <Grid Margin="0,10,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="24"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Width="20" Height="20" CornerRadius="10"
+                                        Background="{DynamicResource PrimaryBrush}" VerticalAlignment="Top">
+                                    <TextBlock Text="5" FontSize="10" FontWeight="Bold"
+                                               Foreground="{DynamicResource TextOnDarkBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Grid.Column="1" loc:Loc.Tr="En Modo de operación elige Ollama (o Auto), vuelve al Chat y pulsa Reconectar."
+                                           Style="{StaticResource GuideBody}" Margin="8,1,0,0"/>
+                            </Grid>
+
+                            <Border Background="{DynamicResource SurfaceMutedBrush}" CornerRadius="10"
+                                    Padding="12,9" Margin="0,12,0,0">
+                                <TextBlock loc:Loc.Tr="La primera descarga puede tardar varios minutos. La velocidad y la calidad dependen de tu RAM y tu tarjeta gráfica."
+                                           FontSize="10.5" LineHeight="16" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource TextMutedStrongBrush}"/>
+                            </Border>
+
+                            <Button Click="OpenOllama_Click" Background="{DynamicResource SurfaceMutedBrush}"
+                                    BorderThickness="0" Cursor="Hand" Padding="14,8"
+                                    HorizontalAlignment="Left" Margin="0,12,0,0">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="9"/></Style></Button.Resources>
+                                <TextBlock loc:Loc.Tr="Descargar Ollama ↗" FontSize="11" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextOnMutedBrush}"/>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Mode + privacy -->
+                    <Grid Margin="0,2,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource GuideCard}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock loc:Loc.Tr="¿Qué modo elijo?" Style="{StaticResource GuideTitle}"
+                                           Margin="0,0,0,10"/>
+
+                                <TextBlock Text="Auto" FontSize="11.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock loc:Loc.Tr="Prueba Ollama local; si no está disponible y hay clave, usa Groq."
+                                           Style="{StaticResource GuideBody}" Margin="0,1,0,8"/>
+
+                                <TextBlock Text="Ollama" FontSize="11.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock loc:Loc.Tr="Solo local. Si Ollama no está activo, el chat lo avisa."
+                                           Style="{StaticResource GuideBody}" Margin="0,1,0,8"/>
+
+                                <TextBlock Text="Groq" FontSize="11.5" FontWeight="Bold"
+                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock loc:Loc.Tr="Solo nube. Si no hay clave, el chat lo avisa."
+                                           Style="{StaticResource GuideBody}" Margin="0,1,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource GuideCard}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock loc:Loc.Tr="Privacidad" Style="{StaticResource GuideTitle}"
+                                           Margin="0,0,0,10"/>
+
+                                <TextBlock loc:Loc.Tr="Con Groq, tus mensajes se envían a los servidores de Groq para generar la respuesta."
+                                           Style="{StaticResource GuideBody}" Margin="0,0,0,8"/>
+                                <TextBlock loc:Loc.Tr="Con Ollama, todo se queda en tu equipo."
+                                           Style="{StaticResource GuideBody}" Margin="0,0,0,8"/>
+                                <TextBlock loc:Loc.Tr="La clave de Groq se guarda en la base local de tu perfil y se muestra enmascarada."
+                                           Style="{StaticResource GuideBody}" Margin="0,0,0,8"/>
+                                <TextBlock loc:Loc.Tr="No escribas secretos reales en el chat; para eso está la bóveda cifrada."
+                                           Style="{StaticResource GuideBody}" Margin="0,0,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Troubleshooting -->
+                    <Border Style="{StaticResource GuideCard}">
+                        <StackPanel>
+                            <TextBlock loc:Loc.Tr="Si el chat no responde" Style="{StaticResource GuideTitle}"
+                                       Margin="0,0,0,8"/>
+                            <TextBlock loc:Loc.Tr="«Ingresa tu API Key»: falta la clave o no pulsaste Guardar Configuración."
+                                       Style="{StaticResource GuideBody}" Margin="0,0,0,5"/>
+                            <TextBlock loc:Loc.Tr="«Ollama desconectado»: abre Ollama o ejecuta ollama serve."
+                                       Style="{StaticResource GuideBody}" Margin="0,0,0,5"/>
+                            <TextBlock loc:Loc.Tr="«Error 401/403»: la clave no es válida o fue revocada. Crea otra en console.groq.com."
+                                       Style="{StaticResource GuideBody}" Margin="0,0,0,5"/>
+                            <TextBlock loc:Loc.Tr="Después de cambiar cualquier ajuste, pulsa Reconectar en el chat."
+                                       Style="{StaticResource GuideBody}" Margin="0,0,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Footer -->
+            <Grid Grid.Row="2" Margin="0,16,0,0">
+                <TextBlock loc:Loc.Tr="Puedes volver a abrir esta guía con el botón ? del chat."
+                           FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"
+                           VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360"
+                           HorizontalAlignment="Left"/>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="OpenSettingsButton" Click="OpenSettings_Click"
+                            Background="{DynamicResource SurfaceMutedBrush}" BorderThickness="0"
+                            Cursor="Hand" Padding="14,9" Margin="0,0,8,0">
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="10"/></Style></Button.Resources>
+                        <StackPanel Orientation="Horizontal">
+                            <fa:IconImage Icon="Cog" Width="12" Height="12"
+                                          Foreground="{DynamicResource TextOnMutedBrush}" Margin="0,0,7,0"/>
+                            <TextBlock loc:Loc.Tr="Abrir Configuración" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextOnMutedBrush}"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="Close_Click" Background="{DynamicResource AccentBrush}"
+                            BorderThickness="0" Cursor="Hand" Padding="20,9">
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="10"/></Style></Button.Resources>
+                        <TextBlock loc:Loc.Tr="Entendido" FontSize="11.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentInkBrush}"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

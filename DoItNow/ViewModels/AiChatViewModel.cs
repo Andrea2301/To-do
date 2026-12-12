@@ -23,7 +23,18 @@ namespace DoItNow.ViewModels
         [ObservableProperty] private bool _isGenerating;
         [ObservableProperty] private string _statusText = Loc.T("Comprobando conexión con Ollama...");
         [ObservableProperty] private bool _isOllamaOnline;
+        [ObservableProperty] private bool _isStatusChecked;
+        [ObservableProperty] private bool _setupBannerDismissed;
         [ObservableProperty] private string _selectedModel = "llama3.2";
+
+        /// <summary>Aviso de configuración solo después de comprobar el estado real.</summary>
+        public bool ShowSetupBanner => IsStatusChecked && !IsOllamaOnline && !SetupBannerDismissed;
+
+        public void DismissSetupBanner()
+        {
+            SetupBannerDismissed = true;
+            OnPropertyChanged(nameof(ShowSetupBanner));
+        }
 
         public AiChatViewModel(ChatService? chatService = null, OllamaService? ollamaService = null, SettingsService? settingsService = null)
         {
@@ -58,7 +69,7 @@ namespace DoItNow.ViewModels
                 Messages.Add(new ChatMessage
                 {
                     Role = "assistant",
-                    Content = Loc.T("¡Hola! Soy tu asistente de productividad con Ollama. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?"),
+                    Content = Loc.T("¡Hola! Soy tu asistente de productividad. Puedo ayudarte a planificar tu día, estructurar tareas grandes en subtareas o sugerirte cómo organizar tus prioridades. ¿En qué te gustaría enfocarte hoy?"),
                     Timestamp = DateTime.Now
                 });
             }
@@ -70,6 +81,14 @@ namespace DoItNow.ViewModels
             var (isReady, provider, badge) = await _ollamaService.GetActiveProviderStatusAsync();
             IsOllamaOnline = isReady;
             StatusText = badge;
+            IsStatusChecked = true;
+
+            // Si vuelve a estar conectada, un aviso descartado antes puede reaparecer
+            // la próxima vez que se pierda la conexión.
+            if (isReady)
+                SetupBannerDismissed = false;
+
+            OnPropertyChanged(nameof(ShowSetupBanner));
         }
 
         [RelayCommand]

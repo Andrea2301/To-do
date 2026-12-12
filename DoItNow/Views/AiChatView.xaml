@@ -22,6 +22,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/> <!-- Header & Status -->
+                <RowDefinition Height="Auto"/> <!-- Aviso de configuración -->
                 <RowDefinition Height="*"/>    <!-- Messages Area -->
                 <RowDefinition Height="Auto"/> <!-- Quick Action Chips -->
                 <RowDefinition Height="Auto"/> <!-- Input Box -->
@@ -47,6 +48,15 @@
 
                 <!-- Acciones superiores -->
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Click="OpenGuide_Click"
+                            Background="{DynamicResource AccentSoftBrush}" BorderThickness="0" Cursor="Hand"
+                            Margin="0,0,8,0" loc:Loc.Tip="Cómo funciona la IA">
+                        <Border CornerRadius="12" Padding="10,6">
+                            <TextBlock Text="?" FontSize="12" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentInkDeepBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Button>
                     <Button Command="{Binding CheckOllamaStatusCommand}"
                             Background="{DynamicResource SurfaceMutedBrush}" BorderThickness="0" Cursor="Hand" Margin="0,0,8,0">
                         <Border CornerRadius="12" Padding="12,6">
@@ -68,8 +78,54 @@
                 </StackPanel>
             </Grid>
 
-            <!-- 2. Área de Mensajes (Scrollable) -->
-            <Border Grid.Row="1" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
+            <!-- 2. Aviso de configuración (solo si la IA está desconectada) -->
+            <Border Grid.Row="1" Background="{DynamicResource AccentSoftBrush}" CornerRadius="14"
+                    Padding="14,11" Margin="0,0,0,12"
+                    Visibility="{Binding ShowSetupBanner, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <fa:IconImage Icon="Magic" Width="16" Height="16" VerticalAlignment="Center"
+                                  Foreground="{DynamicResource AccentInkDeepBrush}" Margin="0,0,10,0"/>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock loc:Loc.Tr="La IA todavía no está conectada" FontSize="12" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentInkDeepBrush}" TextWrapping="Wrap"/>
+                        <TextBlock loc:Loc.Tr="Conecta Groq Cloud (rápido, gratis) u Ollama en local en un par de minutos."
+                                   FontSize="10.5" Foreground="{DynamicResource AccentInkDeepBrush}"
+                                   Opacity="0.85" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Click="OpenGuide_Click"
+                            Background="{DynamicResource AccentBrush}" BorderThickness="0" Cursor="Hand"
+                            Padding="12,6" Margin="12,0,8,0" VerticalAlignment="Center">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="9"/>
+                            </Style>
+                        </Button.Resources>
+                        <TextBlock loc:Loc.Tr="Ver guía" FontSize="10.5" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentInkBrush}"/>
+                    </Button>
+
+                    <Button Grid.Column="3" Click="DismissBanner_Click"
+                            Background="Transparent" BorderThickness="0" Cursor="Hand"
+                            Padding="6,4" VerticalAlignment="Center" loc:Loc.Tip="Ocultar aviso">
+                        <Border CornerRadius="8" Padding="4,2">
+                            <TextBlock Text="✕" FontSize="10" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentInkDeepBrush}"/>
+                        </Border>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <!-- 3. Área de Mensajes (Scrollable) -->
+            <Border Grid.Row="2" Background="{DynamicResource SurfaceAltBrush}" CornerRadius="16" Padding="16" Margin="0,0,0,12">
                 <ScrollViewer x:Name="ChatScrollViewer" VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding Messages}">
                         <ItemsControl.ItemTemplate>
@@ -96,8 +152,8 @@
                 </ScrollViewer>
             </Border>
 
-            <!-- 3. Quick Prompt Chips -->
-            <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+            <!-- 4. Quick Prompt Chips -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,12">
                 <TextBlock loc:Loc.Tr="Sugerencias rápidas:" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <Button Command="{Binding SendQuickPromptCommand}" CommandParameter="¿Cómo puedo estructurar mis tareas de hoy para ser más eficiente?"
                         Background="Transparent" BorderThickness="0" Cursor="Hand" Margin="0,0,6,0">
@@ -119,8 +175,8 @@
                 </Button>
             </StackPanel>
 
-            <!-- 4. Caja de Entrada de Mensaje -->
-            <Grid Grid.Row="3">
+            <!-- 5. Caja de Entrada de Mensaje -->
+            <Grid Grid.Row="4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>

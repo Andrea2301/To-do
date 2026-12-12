@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using DoItNow.ViewModels;
@@ -21,6 +22,26 @@ namespace DoItNow.Views
                     _ = vm.SendMessageAsync();
                 }
             }
+        }
+
+        /// <summary>Abre la guía de configuración de la IA reutilizando la ventana principal.</summary>
+        private void OpenGuide_Click(object sender, RoutedEventArgs e)
+        {
+            var owner = Window.GetWindow(this);
+            var main = owner?.DataContext as MainViewModel;
+            Action? openSettings = main is null ? null : main.OpenSettingsFromGuide;
+
+            var guide = new AiSetupWindow(openSettings)
+            {
+                Owner = owner
+            };
+            guide.ShowDialog();
+        }
+
+        private void DismissBanner_Click(object sender, RoutedEventArgs e)
+        {
+            if (DataContext is AiChatViewModel vm)
+                vm.DismissSetupBanner();
         }
     }
 }

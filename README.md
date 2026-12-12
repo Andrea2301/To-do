@@ -269,7 +269,10 @@ every action updates the dashboard metrics and raises a toast in real time.
 One module with two modes, switched from a segmented control at the top:
 
 - **Chat** — the assistant prefers a local Ollama model and falls back to Groq Cloud when
-  the local server is unavailable. Responses are stored per conversation in SQLite.
+  the local server is unavailable. Responses are stored per conversation in SQLite. A `?`
+  button in the chat header (and a link in Settings) opens a step-by-step setup guide that
+  explains how to create a free Groq key or install Ollama locally, where to paste the key
+  and how to troubleshoot a disconnected provider.
 - **Documents** — two tools in one place:
   - **Convert** — turn PDF, Word, Excel, CSV, JSON, Markdown and plain text into other
     formats without leaving your machine. The catalog covers 26 routes: tabular data to
